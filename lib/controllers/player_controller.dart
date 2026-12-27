@@ -65,6 +65,7 @@ class PlayerController extends GetxController {
   /// emits the same song multiple times.
   String? _lastCacheRequestedId;
   int _queueVersion = 0;
+  int _sourceRefreshToken = 0;
   int _lastSavedPositionSecond = -1;
   static const String _playbackStateKey = 'saved_playback_state';
   bool _isReorderingQueue = false;
@@ -80,140 +81,133 @@ class PlayerController extends GetxController {
     player = AudioPlayer(
       audioPipeline: AudioPipeline(androidAudioEffects: [equalizer, loudness]),
     );
-_loadHistory();
+    _loadHistory();
 
-_bindPlayer();
+    _bindPlayer();
 
-_initializePlayback();
+    _initializePlayback();
   }
 
   // ---------------------------------------------------------------------------
   // PLAYER STREAMS
   // ---------------------------------------------------------------------------
 
-Future<void> _initializePlayback() async {
-  try {
-    await _restoreSettings();
-    await _restorePlaybackState();
-  } catch (e) {
-    // Playback restoration failed.
+  Future<void> _initializePlayback() async {
+    try {
+      await _restoreSettings();
+      await _restorePlaybackState();
+    } catch (e) {
+      // Playback restoration failed.
+    }
   }
-}
 
-Future<void> _savePlaybackState() async {
-  try {
-    if (queue.isEmpty) return;
+  Future<void> _savePlaybackState() async {
+    try {
+      if (queue.isEmpty) return;
 
-    await _box.write(
-      _playbackStateKey,
-      {
+      await _box.write(_playbackStateKey, {
         'queue': queue.map((music) => music.toJson()).toList(),
         'currentIndex': currentIndex.value,
         'position': position.value.inMilliseconds,
         'shuffle': shuffleEnabled.value,
         'loopMode': loopMode.value.name,
-      },
-    );
-  } catch (e) {
-    // Saving playback state failed.
+      });
+    } catch (e) {
+      // Saving playback state failed.
+    }
   }
-}
 
-Future<void> _restorePlaybackState() async {
-  try {
-    final saved = _box.read(_playbackStateKey);
+  Future<void> _restorePlaybackState() async {
+    try {
+      final saved = _box.read(_playbackStateKey);
 
-    if (saved is! Map) return;
+      if (saved is! Map) return;
 
-    final rawQueue = saved['queue'];
+      final rawQueue = saved['queue'];
 
-    if (rawQueue is! List || rawQueue.isEmpty) return;
+      if (rawQueue is! List || rawQueue.isEmpty) return;
 
-    final savedQueue = <MusicModel>[];
+      final savedQueue = <MusicModel>[];
 
-    for (final item in rawQueue) {
-      if (item is Map) {
+      for (final item in rawQueue) {
+        if (item is Map) {
+          try {
+            savedQueue.add(
+              MusicModel.fromJson(Map<String, dynamic>.from(item)),
+            );
+          } catch (_) {}
+        }
+      }
+
+      if (savedQueue.isEmpty) return;
+
+      final savedIndex = saved['currentIndex'] is num
+          ? (saved['currentIndex'] as num).toInt()
+          : 0;
+
+      final safeIndex = savedIndex.clamp(0, savedQueue.length - 1);
+
+      final savedPosition = saved['position'] is num
+          ? (saved['position'] as num).toInt()
+          : 0;
+
+      final savedShuffle = saved['shuffle'] == true;
+
+      final savedLoop = LoopMode.values.firstWhere(
+        (mode) => mode.name == saved['loopMode'],
+        orElse: () => LoopMode.off,
+      );
+
+      final sources = <AudioSource>[];
+      final playable = <MusicModel>[];
+
+      for (final music in savedQueue) {
         try {
-          savedQueue.add(
-            MusicModel.fromJson(
-              Map<String, dynamic>.from(item),
-            ),
-          );
+          final source = await cacheService.getPlayableSource(music);
+
+          if (source == null || source.trim().isEmpty) {
+            continue;
+          }
+
+          playable.add(music);
+          sources.add(_buildAudioSource(music, source));
         } catch (_) {}
       }
+
+      if (sources.isEmpty) return;
+
+      var restoredIndex = playable.indexWhere(
+        (music) => music.id == savedQueue[safeIndex].id,
+      );
+
+      if (restoredIndex < 0) {
+        restoredIndex = 0;
+      }
+
+      queue.assignAll(playable);
+
+      currentIndex.value = restoredIndex;
+      current.value = playable[restoredIndex];
+
+      await player.setAudioSources(
+        sources,
+        initialIndex: restoredIndex,
+        initialPosition: Duration(milliseconds: savedPosition),
+      );
+
+      await player.setLoopMode(savedLoop);
+      await player.setShuffleModeEnabled(savedShuffle);
+
+      loopMode.value = savedLoop;
+      shuffleEnabled.value = savedShuffle;
+
+      _lastSavedPositionSecond = savedPosition ~/ 1000;
+
+      // Deliberately do not call player.play().
+    } catch (e) {
+      // Restoration failed.
     }
-
-    if (savedQueue.isEmpty) return;
-
-    final savedIndex = saved['currentIndex'] is num
-        ? (saved['currentIndex'] as num).toInt()
-        : 0;
-
-    final safeIndex = savedIndex.clamp(0, savedQueue.length - 1);
-
-    final savedPosition = saved['position'] is num
-        ? (saved['position'] as num).toInt()
-        : 0;
-
-    final savedShuffle = saved['shuffle'] == true;
-
-    final savedLoop = LoopMode.values.firstWhere(
-      (mode) => mode.name == saved['loopMode'],
-      orElse: () => LoopMode.off,
-    );
-
-    final sources = <AudioSource>[];
-    final playable = <MusicModel>[];
-
-    for (final music in savedQueue) {
-      try {
-        final source = await cacheService.getPlayableSource(music);
-
-        if (source == null || source.trim().isEmpty) {
-          continue;
-        }
-
-        playable.add(music);
-        sources.add(_buildAudioSource(music, source));
-      } catch (_) {}
-    }
-
-    if (sources.isEmpty) return;
-
-    var restoredIndex = playable.indexWhere(
-      (music) => music.id == savedQueue[safeIndex].id,
-    );
-
-    if (restoredIndex < 0) {
-      restoredIndex = 0;
-    }
-
-    queue.assignAll(playable);
-
-    currentIndex.value = restoredIndex;
-    current.value = playable[restoredIndex];
-
-    await player.setAudioSources(
-      sources,
-      initialIndex: restoredIndex,
-      initialPosition: Duration(
-        milliseconds: savedPosition,
-      ),
-    );
-
-    await player.setLoopMode(savedLoop);
-    await player.setShuffleModeEnabled(savedShuffle);
-
-    loopMode.value = savedLoop;
-    shuffleEnabled.value = savedShuffle;
-
-    _lastSavedPositionSecond = savedPosition ~/ 1000;
-
-    // Deliberately do not call player.play().
-  } catch (e) {
-    // Restoration failed.
   }
-}
 
   void _bindPlayer() {
     player.playerStateStream.listen((state) {
@@ -234,12 +228,10 @@ Future<void> _restorePlaybackState() async {
       _checkPlayCount(value);
       final second = value.inSeconds;
 
-if (second > 0 &&
-    second % 5 == 0 &&
-    second != _lastSavedPositionSecond) {
-  _lastSavedPositionSecond = second;
-  _savePlaybackState();
-}
+      if (second > 0 && second % 5 == 0 && second != _lastSavedPositionSecond) {
+        _lastSavedPositionSecond = second;
+        _savePlaybackState();
+      }
     });
 
     player.bufferedPositionStream.listen((value) {
@@ -250,7 +242,7 @@ if (second > 0 &&
       duration.value = value ?? Duration.zero;
     });
 
-    player.currentIndexStream.listen((index) async{
+    player.currentIndexStream.listen((index) async {
       if (_isReorderingQueue) return;
       if (index == null || index < 0 || index >= queue.length) {
         return;
@@ -468,6 +460,74 @@ if (second > 0 &&
     );
   }
 
+  Future<void> _refreshQueueSources() async {
+    final token = ++_sourceRefreshToken;
+    final version = _queueVersion;
+
+    try {
+      if (queue.isEmpty) return;
+
+      final snapshot = queue.toList();
+
+      final wasPlaying = player.playing;
+      final savedPosition = player.position;
+      final savedLoopMode = loopMode.value;
+      final savedShuffle = shuffleEnabled.value;
+
+      final currentId = current.value?.id;
+
+      final sources = <AudioSource>[];
+
+      for (final music in snapshot) {
+        final source = await cacheService.getPlayableSource(music);
+
+        if (source == null || source.trim().isEmpty) {
+          return;
+        }
+
+        sources.add(_buildAudioSource(music, source));
+      }
+
+      // جلوگیری از اعمال صف قدیمی در صورت تغییر هم‌زمان صف
+      if (token != _sourceRefreshToken ||
+          version != _queueVersion ||
+          snapshot.length != queue.length) {
+        return;
+      }
+
+      for (var i = 0; i < snapshot.length; i++) {
+        if (snapshot[i].id != queue[i].id) return;
+      }
+
+      var index = snapshot.indexWhere((music) => music.id == currentId);
+
+      if (index < 0) {
+        index = (player.currentIndex ?? currentIndex.value).clamp(
+          0,
+          snapshot.length - 1,
+        );
+      }
+
+      await player.setAudioSources(
+        sources,
+        initialIndex: index,
+        initialPosition: savedPosition,
+      );
+
+      await player.setLoopMode(savedLoopMode);
+      await player.setShuffleModeEnabled(savedShuffle);
+
+      currentIndex.value = index;
+      current.value = snapshot[index];
+
+      if (wasPlaying) {
+        await player.play();
+      }
+
+      await _savePlaybackState();
+    } catch (_) {}
+  }
+
   Uri _sourceToUri(String source) {
     try {
       final uri = Uri.tryParse(source);
@@ -527,8 +587,10 @@ if (second > 0 &&
 
       cacheService
           .cacheMusic(music)
-          .then((success) {
-            if (!success && !cacheService.isCached(music.id)) {
+          .then((success) async {
+            if (success) {
+              await _refreshQueueSources();
+            } else if (!cacheService.isCached(music.id)) {
               _lastCacheRequestedId = null;
             }
           })
@@ -550,13 +612,19 @@ if (second > 0 &&
     return cacheService.progressOf(music.id);
   }
 
-  Future<bool> downloadForOffline(MusicModel music) async {
-    try {
-      return await cacheService.cacheMusic(music);
-    } catch (_) {
-      return false;
+ Future<bool> downloadForOffline(MusicModel music) async {
+  try {
+    final success = await cacheService.cacheMusic(music);
+
+    if (success) {
+      await _refreshQueueSources();
     }
+
+    return success;
+  } catch (_) {
+    return false;
   }
+}
 
   Future<void> removeOfflineDownload(MusicModel music) async {
     try {
@@ -701,16 +769,16 @@ if (second > 0 &&
   // BASIC CONTROLS
   // ---------------------------------------------------------------------------
 
- Future<void> togglePlay() async {
-  try {
-    if (player.playing) {
-      await player.pause();
-      await _savePlaybackState();
-    } else {
-      await player.play();
-    }
-  } catch (_) {}
-}
+  Future<void> togglePlay() async {
+    try {
+      if (player.playing) {
+        await player.pause();
+        await _savePlaybackState();
+      } else {
+        await player.play();
+      }
+    } catch (_) {}
+  }
 
   Future<void> seek(Duration value) async {
     try {
