@@ -29,41 +29,41 @@ class SettingsView extends GetView<SettingsController> {
               context,
               title: 'ظاهر',
               children: [
-                SegmentedButton<ThemeMode>(
-                  segments: const [
-                    ButtonSegment(
-                      value: ThemeMode.system,
-                      icon: Icon(
-                        Icons.brightness_auto_rounded,
-                      ),
-                      label: Text('سیستم'),
-                    ),
-                    ButtonSegment(
-                      value: ThemeMode.light,
-                      icon: Icon(
-                        Icons.light_mode_rounded,
-                      ),
-                      label: Text('روشن'),
-                    ),
-                    ButtonSegment(
-                      value: ThemeMode.dark,
-                      icon: Icon(
-                        Icons.dark_mode_rounded,
-                      ),
-                      label: Text('تیره'),
-                    ),
-                  ],
-                  selected: {
-                    controller.themeMode.value,
-                  },
-                  onSelectionChanged: (value) {
-                    controller.setThemeMode(
-                      value.first,
-                    );
-                  },
-                ),
+                // SegmentedButton<ThemeMode>(
+                //   segments: const [
+                //     ButtonSegment(
+                //       value: ThemeMode.system,
+                //       icon: Icon(
+                //         Icons.brightness_auto_rounded,
+                //       ),
+                //       label: Text('سیستم'),
+                //     ),
+                //     ButtonSegment(
+                //       value: ThemeMode.light,
+                //       icon: Icon(
+                //         Icons.light_mode_rounded,
+                //       ),
+                //       label: Text('روشن'),
+                //     ),
+                //     ButtonSegment(
+                //       value: ThemeMode.dark,
+                //       icon: Icon(
+                //         Icons.dark_mode_rounded,
+                //       ),
+                //       label: Text('تیره'),
+                //     ),
+                //   ],
+                //   selected: {
+                //     controller.themeMode.value,
+                //   },
+                //   onSelectionChanged: (value) {
+                //     controller.setThemeMode(
+                //       value.first,
+                //     );
+                //   },
+                // ),
 
-                const SizedBox(height: 18),
+                // const SizedBox(height: 18),
 
                 Text(
                   'رنگ اصلی',

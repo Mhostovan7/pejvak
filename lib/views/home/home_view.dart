@@ -47,52 +47,129 @@ class _HomeViewState extends State<HomeView> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      extendBody: true,
-      body: IndexedStack(
-        index: index,
-        children: [
-          _HomeTab(
-            library: library,
-            player: player,
-            home: home,
-            onOpenSearch: openSearch,
-            onOpenLibrary: openLibrary,
+    final baseTheme = Theme.of(context);
+    final scheme = baseTheme.colorScheme;
+
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Theme(
+        data: baseTheme.copyWith(
+          scaffoldBackgroundColor: scheme.surface,
+          appBarTheme: baseTheme.appBarTheme.copyWith(
+            backgroundColor: scheme.surface,
+            surfaceTintColor: Colors.transparent,
+            elevation: 0,
+            scrolledUnderElevation: 0,
+            centerTitle: false,
           ),
-          _SearchTab(library: library, player: player),
-          _LibraryTab(
-            library: library,
-            player: player,
-            onOpenSearch: openSearch,
+          navigationBarTheme: NavigationBarThemeData(
+            height: 68,
+            backgroundColor: scheme.surface.withValues(alpha: .97),
+            indicatorColor: scheme.primary.withValues(alpha: .13),
+            elevation: 0,
+            labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+            iconTheme: WidgetStateProperty.resolveWith((states) {
+              return IconThemeData(
+                size: 23,
+                color: states.contains(WidgetState.selected)
+                    ? scheme.primary
+                    : scheme.onSurfaceVariant,
+              );
+            }),
+            labelTextStyle: WidgetStateProperty.resolveWith((states) {
+              return TextStyle(
+                fontSize: 11,
+                fontWeight: states.contains(WidgetState.selected)
+                    ? FontWeight.w700
+                    : FontWeight.w500,
+                color: states.contains(WidgetState.selected)
+                    ? scheme.primary
+                    : scheme.onSurfaceVariant,
+              );
+            }),
           ),
-        ],
-      ),
-      bottomNavigationBar: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const MiniPlayer(),
-          NavigationBar(
-            selectedIndex: index,
-            onDestinationSelected: changeTab,
-            destinations: const [
-              NavigationDestination(
-                icon: Icon(Icons.home_outlined),
-                selectedIcon: Icon(Icons.home_rounded),
-                label: 'Home',
+          inputDecorationTheme: baseTheme.inputDecorationTheme.copyWith(
+            filled: true,
+            fillColor: scheme.surfaceContainerHighest.withValues(alpha: .62),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(18),
+              borderSide: BorderSide.none,
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(18),
+              borderSide: BorderSide.none,
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(18),
+              borderSide: BorderSide(color: scheme.primary, width: 1.4),
+            ),
+          ),
+        ),
+        child: Scaffold(
+          extendBody: true,
+          body: IndexedStack(
+            index: index,
+            children: [
+              _HomeTab(
+                library: library,
+                player: player,
+                home: home,
+                onOpenSearch: openSearch,
+                onOpenLibrary: openLibrary,
               ),
-              NavigationDestination(
-                icon: Icon(Icons.search_rounded),
-                selectedIcon: Icon(Icons.manage_search_rounded),
-                label: 'Search',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.library_music_outlined),
-                selectedIcon: Icon(Icons.library_music_rounded),
-                label: 'Library',
+              _SearchTab(library: library, player: player),
+              _LibraryTab(
+                library: library,
+                player: player,
+                onOpenSearch: openSearch,
               ),
             ],
           ),
-        ],
+          bottomNavigationBar: DecoratedBox(
+            decoration: BoxDecoration(
+              color: scheme.surface.withValues(alpha: .98),
+              border: Border(
+                top: BorderSide(
+                  color: scheme.outlineVariant.withValues(alpha: .35),
+                ),
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: .045),
+                  blurRadius: 18,
+                  offset: const Offset(0, -5),
+                ),
+              ],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const MiniPlayer(),
+                NavigationBar(
+                  selectedIndex: index,
+                  onDestinationSelected: changeTab,
+                  destinations: const [
+                    NavigationDestination(
+                      icon: Icon(Icons.home_outlined),
+                      selectedIcon: Icon(Icons.home_rounded),
+                      label: 'خانه',
+                    ),
+                    NavigationDestination(
+                      icon: Icon(Icons.search_rounded),
+                      selectedIcon: Icon(Icons.manage_search_rounded),
+                      label: 'جست‌وجو',
+                    ),
+                    NavigationDestination(
+                      icon: Icon(Icons.library_music_outlined),
+                      selectedIcon: Icon(Icons.library_music_rounded),
+                      label: 'کتابخانه',
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -159,18 +236,18 @@ class _HomeTab extends StatelessWidget {
     final hour = DateTime.now().hour;
 
     if (hour < 5) {
-      return 'Good night';
+      return 'شب‌به‌خیر';
     }
 
     if (hour < 12) {
-      return 'Good morning';
+      return 'صبح‌به‌خیر';
     }
 
     if (hour < 17) {
-      return 'Good afternoon';
+      return 'ظهر بخیر';
     }
 
-    return 'Good evening';
+    return 'عصر بخیر';
   }
 
   List<MusicModel> _unique(Iterable<MusicModel> songs) {
@@ -235,27 +312,58 @@ class _HomeTab extends StatelessWidget {
               snap: true,
               elevation: 0,
               scrolledUnderElevation: 0,
-              toolbarHeight: 72,
+              toolbarHeight: 82,
               backgroundColor: Theme.of(
                 context,
               ).scaffoldBackgroundColor.withValues(alpha: .96),
-              titleSpacing: 16,
-              title: Text(
-                _greeting(),
-                style: const TextStyle(
-                  fontSize: 26,
-                  height: 1,
-                  fontWeight: FontWeight.w600,
-                ),
+              titleSpacing: 18,
+              title: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'پژواک',
+                        style: TextStyle(
+                          fontSize: 25,
+                          height: 1,
+                          fontWeight: FontWeight.w800,
+                          color: Theme.of(context).colorScheme.primary,
+                          letterSpacing: -.7,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Container(
+                        width: 5,
+                        height: 5,
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).colorScheme.tertiary,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    '${_greeting()}، امروز چی گوش بدیم؟',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w500,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
               ),
               actions: [
                 IconButton(
-                  tooltip: 'Search',
+                  tooltip: 'جست‌وجو',
                   onPressed: onOpenSearch,
                   icon: const Icon(Icons.search_rounded),
                 ),
                 IconButton(
-                  tooltip: 'Settings',
+                  tooltip: 'تنظیمات',
                   onPressed: () {
                     Get.toNamed(Routes.settings);
                   },
@@ -276,14 +384,14 @@ class _HomeTab extends StatelessWidget {
                 child: _Empty(
                   onTap: library.refreshAll,
                   icon: Icons.cloud_off_rounded,
-                  title: 'Nothing to play',
+                  title: 'هنوز چیزی برای پخش نیست',
                   text:
-                      'Your online library is empty. Check the JSON address and refresh.',
+                      'فهرست آنلاین خالی است. آدرس کاتالوگ را بررسی کن و دوباره تلاش کن.',
                 ),
               )
             else
               SliverPadding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 132),
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 132),
                 sliver: SliverList(
                   delegate: SliverChildListDelegate([
                     // ---------------- FEATURED ----------------
@@ -293,7 +401,7 @@ class _HomeTab extends StatelessWidget {
                         queue: featuredAll,
                         player: player,
                       ),
-                      const SizedBox(height: 14),
+                      const SizedBox(height: 16),
                     ],
 
                     if (featuredGrid.isNotEmpty) ...[
@@ -305,11 +413,65 @@ class _HomeTab extends StatelessWidget {
                       const SizedBox(height: 30),
                     ],
 
+                    
+                    // ---------------- CURATED PLAYLISTS ----------------
+                    if (curated.isNotEmpty) ...[
+                      const _SectionHeader(
+                        title: 'مجموعه‌های منتخب',
+                        subtitle: 'موسیقی متناسب با هر حال‌وهوا',
+                      ),
+                      const SizedBox(height: 14),
+                      ...curated.map((playlist) {
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 28),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              _SectionHeader(
+                                title: playlist.name,
+                                subtitle: '${playlist.songs.length} آهنگ',
+                                actionText: 'نمایش همه',
+                                onAction: () {
+                                  Get.to(
+                                    () => _HomePlaylistPage(
+                                      playlist: playlist,
+                                      player: player,
+                                    ),
+                                  );
+                                },
+                              ),
+                              const SizedBox(height: 12),
+                              _SquareRail(
+                                songs: playlist.songs.take(8).toList(),
+                                queue: playlist.songs,
+                                player: player,
+                              ),
+                            ],
+                          ),
+                        );
+                      }),
+                    ],
+                    // ---------------- EXPLORE ----------------
+                    if (genres.isNotEmpty) ...[
+                      const _SectionHeader(
+                        title: 'کاوش موسیقی',
+                        subtitle: 'بر اساس سبک موسیقی بگرد',
+                      ),
+                      const SizedBox(height: 14),
+                      _GenreRail(
+                        genres: genres,
+                        library: library,
+                        onOpenSearch: onOpenSearch,
+                      ),
+                      const SizedBox(height: 30),
+                    ],
+
+
                     // ---------------- RECENTLY PLAYED ----------------
                     if (recent.isNotEmpty) ...[
                       const _SectionHeader(
-                        title: 'Recently played',
-                        subtitle: 'Jump back into what you were listening to',
+                        title: 'اخیراً پخش‌شده',
+                        subtitle: 'ادامه بده از همان‌جایی که رها کردی',
                       ),
                       const SizedBox(height: 14),
                       _SquareRail(songs: recent, queue: recent, player: player),
@@ -319,11 +481,11 @@ class _HomeTab extends StatelessWidget {
                     // ---------------- DISCOVER MORE ----------------
                     if (discover.isNotEmpty) ...[
                       _SectionHeader(
-                        title: 'Discover more',
+                        title: 'بیشتر کشف کن',
                         subtitle: discoverGenre.isEmpty
-                            ? 'Fresh picks for you'
-                            : 'Fresh picks from $discoverGenre',
-                        actionText: 'Play',
+                            ? 'پیشنهادهای تازه برای تو'
+                            : 'تازه‌های سبک $discoverGenre',
+                        actionText: 'پخش',
                         onAction: () {
                           home.playDiscover(discover.first);
                         },
@@ -345,13 +507,13 @@ class _HomeTab extends StatelessWidget {
                     // ---------------- OFFLINE LIBRARY ----------------
                     if (offline.isNotEmpty) ...[
                       _SectionHeader(
-                        title: 'Offline library',
-                        subtitle: '${offline.length} songs on this device',
-                        actionText: 'Show all',
+                        title: 'موسیقی آفلاین',
+                        subtitle: '${offline.length} آهنگ روی این دستگاه',
+                        actionText: 'نمایش همه',
                         onAction: () {
                           Get.to(
                             () => _MusicCollectionPage(
-                              title: 'Offline library',
+                              title: 'موسیقی آفلاین',
                               songs: offline,
                               player: player,
                               offlineMode: true,
@@ -368,9 +530,9 @@ class _HomeTab extends StatelessWidget {
                     // ---------------- YOUR PLAYLISTS ----------------
                     if (userPlaylists.isNotEmpty) ...[
                       _SectionHeader(
-                        title: 'Your playlists',
-                        subtitle: '${userPlaylists.length} playlists',
-                        actionText: 'Library',
+                        title: 'فهرست‌های تو',
+                        subtitle: '${userPlaylists.length} فهرست پخش',
+                        actionText: 'کتابخانه',
                         onAction: onOpenLibrary,
                       ),
                       const SizedBox(height: 14),
@@ -381,9 +543,9 @@ class _HomeTab extends StatelessWidget {
                     // ---------------- ARTISTS ----------------
                     if (artists.isNotEmpty) ...[
                       _SectionHeader(
-                        title: 'Artists',
-                        subtitle: '${artists.length} artists',
-                        actionText: 'Show all',
+                        title: 'هنرمندان',
+                        subtitle: '${artists.length} هنرمند',
+                        actionText: 'نمایش همه',
                         onAction: () {
                           Get.to(
                             () =>
@@ -402,9 +564,9 @@ class _HomeTab extends StatelessWidget {
                     // ---------------- LIKED SONGS ----------------
                     if (favorites.isNotEmpty) ...[
                       _SectionHeader(
-                        title: 'Liked songs',
-                        subtitle: '${favorites.length} songs you saved',
-                        actionText: 'Library',
+                        title: 'آهنگ‌های پسندیده',
+                        subtitle: '${favorites.length} آهنگ ذخیره‌شده',
+                        actionText: 'کتابخانه',
                         onAction: onOpenLibrary,
                       ),
                       const SizedBox(height: 14),
@@ -416,58 +578,6 @@ class _HomeTab extends StatelessWidget {
                       const SizedBox(height: 30),
                     ],
 
-                    // ---------------- EXPLORE ----------------
-                    if (genres.isNotEmpty) ...[
-                      const _SectionHeader(
-                        title: 'Explore',
-                        subtitle: 'Browse music by genre',
-                      ),
-                      const SizedBox(height: 14),
-                      _GenreRail(
-                        genres: genres,
-                        library: library,
-                        onOpenSearch: onOpenSearch,
-                      ),
-                      const SizedBox(height: 30),
-                    ],
-
-                    // ---------------- CURATED PLAYLISTS ----------------
-                    if (curated.isNotEmpty) ...[
-                      const _SectionHeader(
-                        title: 'Curated playlists',
-                        subtitle: 'Collections picked for every mood',
-                      ),
-                      const SizedBox(height: 14),
-                      ...curated.map((playlist) {
-                        return Padding(
-                          padding: const EdgeInsets.only(bottom: 28),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              _SectionHeader(
-                                title: playlist.name,
-                                subtitle: '${playlist.songs.length} tracks',
-                                actionText: 'Show all',
-                                onAction: () {
-                                  Get.to(
-                                    () => _HomePlaylistPage(
-                                      playlist: playlist,
-                                      player: player,
-                                    ),
-                                  );
-                                },
-                              ),
-                              const SizedBox(height: 12),
-                              _SquareRail(
-                                songs: playlist.songs.take(8).toList(),
-                                queue: playlist.songs,
-                                player: player,
-                              ),
-                            ],
-                          ),
-                        );
-                      }),
-                    ],
 
                     if (library.onlineLoading.value)
                       const Padding(
@@ -564,7 +674,7 @@ class _HomePlaylistPage extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          '${playlist.songs.length} tracks',
+                          '${playlist.songs.length} آهنگ',
                           style: TextStyle(
                             color: Theme.of(
                               context,
@@ -625,32 +735,21 @@ class _FeaturedMusicCard extends StatelessWidget {
   });
 
   LibraryController get library => Get.find<LibraryController>();
-
   CacheService get cache => Get.find<CacheService>();
 
   bool get _isNew {
     final addedAt = music.addedAt;
-
-    if (addedAt == null) {
-      return false;
-    }
-
-    final difference = DateTime.now().difference(addedAt.toLocal());
-
-    return difference.inDays <= 14;
+    if (addedAt == null) return false;
+    final age = DateTime.now().difference(addedAt.toLocal());
+    return !age.isNegative && age.inDays <= 14;
   }
 
   String? _metaText() {
     final parts = <String>[];
-
     final album = music.album?.trim();
-
-    if (album != null && album.isNotEmpty) {
-      parts.add(album);
-    }
+    if (album != null && album.isNotEmpty) parts.add(album);
 
     final genre = music.genre?.trim();
-
     if (genre != null &&
         genre.isNotEmpty &&
         !RegExp(r'^\d+$').hasMatch(genre)) {
@@ -660,12 +759,7 @@ class _FeaturedMusicCard extends StatelessWidget {
     if (music.releaseYear != null) {
       parts.add(music.releaseYear.toString());
     }
-
-    if (parts.isEmpty) {
-      return null;
-    }
-
-    return parts.take(2).join(' • ');
+    return parts.isEmpty ? null : parts.take(2).join('  •  ');
   }
 
   @override
@@ -674,313 +768,281 @@ class _FeaturedMusicCard extends StatelessWidget {
 
     return Obx(() {
       final isFavorite = library.isFavorite(music.id);
-
       final isCached = cache.isCached(music.id);
-
       final isDownloading = cache.isDownloading(music.id);
-
       final progress = cache.progressOf(music.id);
-
       final isCurrent = player.current.value?.id == music.id;
-
       final isPlaying = isCurrent && player.isPlaying.value;
-
       final meta = _metaText();
 
       return Container(
-        height: 232,
+        height: 282,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(24),
+          color: scheme.primaryContainer,
+          borderRadius: BorderRadius.circular(30),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: .13),
-              blurRadius: 26,
-              offset: const Offset(0, 12),
+              color: scheme.primary.withValues(alpha: .18),
+              blurRadius: 28,
+              offset: const Offset(0, 14),
             ),
           ],
         ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(24),
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              // -------------------------------------------------------------
-              // BACKGROUND ARTWORK
-              // -------------------------------------------------------------
-              Positioned(
-                right: -20,
-                top: -25,
-                bottom: -25,
-                child: Transform.rotate(
-                  angle: .055,
-                  child: Artwork(music: music, size: 270, radius: 26),
+        clipBehavior: Clip.antiAlias,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Positioned(
+              left: -42,
+              top: -18,
+              bottom: -18,
+              child: Transform.rotate(
+                angle: -.07,
+                child: Artwork(music: music, size: 300, radius: 28),
+              ),
+            ),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.centerRight,
+                  end: Alignment.centerLeft,
+                  colors: [
+                    scheme.primaryContainer,
+                    scheme.primaryContainer.withValues(alpha: .98),
+                    scheme.primaryContainer.withValues(alpha: .86),
+                    scheme.primaryContainer.withValues(alpha: .38),
+                    Colors.transparent,
+                  ],
+                  stops: const [0, .34, .57, .82, 1],
                 ),
               ),
-
-              // -------------------------------------------------------------
-              // BACKGROUND GRADIENT
-              // -------------------------------------------------------------
-              Positioned.fill(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.centerLeft,
-                      end: Alignment.centerRight,
-                      colors: [
-                        scheme.primaryContainer,
-                        scheme.primaryContainer.withValues(alpha: .98),
-                        scheme.primaryContainer.withValues(alpha: .88),
-                        scheme.primaryContainer.withValues(alpha: .40),
-                        Colors.transparent,
-                      ],
-                      stops: const [0, .34, .52, .77, 1],
-                    ),
-                  ),
+            ),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.bottomCenter,
+                  end: Alignment.topCenter,
+                  colors: [
+                    Colors.black.withValues(alpha: .18),
+                    Colors.transparent,
+                  ],
                 ),
               ),
-
-              Positioned.fill(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        Colors.transparent,
-                        Colors.black.withValues(alpha: .10),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-
-              // -------------------------------------------------------------
-              // CONTENT
-              // -------------------------------------------------------------
-              Padding(
-                padding: const EdgeInsets.all(20),
-                child: SizedBox(
-                  width: 220,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // -----------------------------------------------------
-                      // BADGES
-                      // -----------------------------------------------------
-                      Wrap(
-                        spacing: 7,
-                        runSpacing: 6,
-                        children: [
-                          _badge(context, text: 'FEATURED'),
-
-                          if (_isNew)
-                            _badge(
-                              context,
-                              text: 'NEW',
-                              icon: Icons.fiber_new_rounded,
-                            ),
-
-                          if (isCached)
-                            _badge(
-                              context,
-                              text: 'OFFLINE',
-                              icon: Icons.offline_pin_rounded,
-                            ),
-                        ],
-                      ),
-
-                      const Spacer(),
-
-                      // -----------------------------------------------------
-                      // TITLE
-                      // -----------------------------------------------------
-                      Text(
-                        music.title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 27,
-                          height: 1.02,
-                          fontWeight: FontWeight.w600,
-                          color: scheme.onPrimaryContainer,
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(22, 20, 22, 20),
+              child: SizedBox(
+                width: 250,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Wrap(
+                      spacing: 7,
+                      runSpacing: 7,
+                      children: [
+                        _badge(
+                          context,
+                          text: 'انتخاب پژواک',
+                          icon: Icons.auto_awesome_rounded,
                         ),
+                        if (_isNew)
+                          _badge(
+                            context,
+                            text: 'تازه',
+                            icon: Icons.fiber_new_rounded,
+                          ),
+                        if (isCached)
+                          _badge(
+                            context,
+                            text: 'آفلاین',
+                            icon: Icons.offline_pin_rounded,
+                          ),
+                      ],
+                    ),
+                    const Spacer(),
+                    Text(
+                      music.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 27,
+                        height: 1.12,
+                        fontWeight: FontWeight.w800,
+                        color: scheme.onPrimaryContainer,
+                        letterSpacing: -.5,
                       ),
-
-                      const SizedBox(height: 7),
-
+                    ),
+                    const SizedBox(height: 7),
+                    Text(
+                      music.artist,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                        color: scheme.onPrimaryContainer.withValues(alpha: .78),
+                      ),
+                    ),
+                    if (meta != null) ...[
+                      const SizedBox(height: 5),
                       Text(
-                        music.artist,
+                        meta,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontSize: 14,
-                          color: scheme.onPrimaryContainer.withValues(
-                            alpha: .76,
-                          ),
+                          fontSize: 11,
+                          color:
+                              scheme.onPrimaryContainer.withValues(alpha: .62),
                         ),
                       ),
-
-                      if (meta != null) ...[
-                        const SizedBox(height: 4),
-                        Text(
-                          meta,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: scheme.onPrimaryContainer.withValues(
-                              alpha: .56,
+                    ],
+                    const SizedBox(height: 17),
+                    Row(
+                      children: [
+                        Material(
+                          color: scheme.onPrimaryContainer,
+                          shape: const CircleBorder(),
+                          child: InkWell(
+                            customBorder: const CircleBorder(),
+                            onTap: () {
+                              if (isCurrent) {
+                                player.togglePlay();
+                              } else {
+                                player.playMusic(music, sourceQueue: queue);
+                              }
+                            },
+                            child: SizedBox(
+                              width: 48,
+                              height: 48,
+                              child: Icon(
+                                isPlaying
+                                    ? Icons.pause_rounded
+                                    : Icons.play_arrow_rounded,
+                                size: 30,
+                                color: scheme.primaryContainer,
+                              ),
                             ),
                           ),
                         ),
-                      ],
-
-                      const SizedBox(height: 16),
-
-                      // -----------------------------------------------------
-                      // ACTIONS
-                      // -----------------------------------------------------
-                      Row(
-                        children: [
-                          Material(
-                            color: scheme.onPrimaryContainer,
-                            shape: const CircleBorder(),
-                            child: InkWell(
-                              customBorder: const CircleBorder(),
-                              onTap: () {
-                                if (isCurrent) {
-                                  player.togglePlay();
-                                } else {
-                                  player.playMusic(music, sourceQueue: queue);
-                                }
-                              },
-                              child: SizedBox(
-                                width: 44,
-                                height: 44,
-                                child: Icon(
-                                  isPlaying
-                                      ? Icons.pause_rounded
-                                      : Icons.play_arrow_rounded,
-                                  size: 29,
-                                  color: scheme.primaryContainer,
-                                ),
-                              ),
-                            ),
-                          ),
-
-                          const SizedBox(width: 10),
-
-                          Material(
-                            color: scheme.onPrimaryContainer.withValues(
-                              alpha: .11,
-                            ),
-                            borderRadius: BorderRadius.circular(30),
-                            child: InkWell(
-                              borderRadius: BorderRadius.circular(30),
-                              onTap: () async {
-                                await library.toggleFavorite(music);
-                              },
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 13,
-                                  vertical: 10,
-                                ),
-                                child: Row(
-                                  children: [
-                                    Icon(
-                                      isFavorite
-                                          ? Icons.favorite_rounded
-                                          : Icons.favorite_border_rounded,
-                                      size: 18,
-                                      color: scheme.onPrimaryContainer,
-                                    ),
-                                    const SizedBox(width: 6),
-                                    Text(
-                                      isFavorite ? 'Saved' : 'Save',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        color: scheme.onPrimaryContainer,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-
+                        const SizedBox(width: 10),
+                        _roundAction(
+                          context,
+                          icon: isFavorite
+                              ? Icons.favorite_rounded
+                              : Icons.favorite_border_rounded,
+                          selected: isFavorite,
+                          tooltip: isFavorite
+                              ? 'حذف از پسندیده‌ها'
+                              : 'افزودن به پسندیده‌ها',
+                          onTap: () async {
+                            await library.toggleFavorite(music);
+                          },
+                        ),
+                        if (music.isOnline) ...[
                           const SizedBox(width: 8),
-
-                          if (music.isOnline)
+                          if (isDownloading)
                             SizedBox(
                               width: 42,
                               height: 42,
-                              child: isDownloading
-                                  ? Padding(
-                                      padding: const EdgeInsets.all(9),
-                                      child: CircularProgressIndicator(
-                                        value: progress > 0 ? progress : null,
-                                        strokeWidth: 2,
-                                        color: scheme.onPrimaryContainer,
-                                      ),
-                                    )
-                                  : IconButton(
-                                      tooltip: isCached
-                                          ? 'Remove offline'
-                                          : 'Save offline',
-                                      onPressed: () async {
-                                        if (isCached) {
-                                          await player.removeOfflineDownload(
-                                            music,
-                                          );
-                                        } else {
-                                          await player.downloadForOffline(
-                                            music,
-                                          );
-                                        }
-                                      },
-                                      icon: Icon(
-                                        isCached
-                                            ? Icons.offline_pin_rounded
-                                            : Icons
-                                                  .download_for_offline_outlined,
-                                        color: scheme.onPrimaryContainer,
-                                      ),
-                                    ),
+                              child: Padding(
+                                padding: const EdgeInsets.all(10),
+                                child: CircularProgressIndicator(
+                                  value: progress > 0 ? progress : null,
+                                  strokeWidth: 2,
+                                  color: scheme.onPrimaryContainer,
+                                ),
+                              ),
+                            )
+                          else
+                            _roundAction(
+                              context,
+                              icon: isCached
+                                  ? Icons.offline_pin_rounded
+                                  : Icons.download_for_offline_outlined,
+                              selected: isCached,
+                              tooltip: isCached
+                                  ? 'حذف نسخه آفلاین'
+                                  : 'ذخیره برای پخش آفلاین',
+                              onTap: () async {
+                                if (isCached) {
+                                  await player.removeOfflineDownload(music);
+                                } else {
+                                  await player.downloadForOffline(music);
+                                }
+                              },
                             ),
                         ],
-                      ),
-                    ],
-                  ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       );
     });
   }
 
-  Widget _badge(BuildContext context, {required String text, IconData? icon}) {
+  Widget _roundAction(
+    BuildContext context, {
+    required IconData icon,
+    required String tooltip,
+    required VoidCallback onTap,
+    bool selected = false,
+  }) {
     final scheme = Theme.of(context).colorScheme;
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: scheme.onPrimaryContainer.withValues(alpha: .13),
+        shape: const CircleBorder(),
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: onTap,
+          child: SizedBox(
+            width: 42,
+            height: 42,
+            child: Icon(
+              icon,
+              size: 20,
+              color: selected
+                  ? scheme.error
+                  : scheme.onPrimaryContainer,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 
+  Widget _badge(
+    BuildContext context, {
+    required String text,
+    IconData? icon,
+  }) {
+    final scheme = Theme.of(context).colorScheme;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: scheme.onPrimaryContainer.withValues(alpha: .10),
+        color: scheme.onPrimaryContainer.withValues(alpha: .12),
         borderRadius: BorderRadius.circular(30),
+        border: Border.all(
+          color: scheme.onPrimaryContainer.withValues(alpha: .08),
+        ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
             Icon(icon, size: 13, color: scheme.onPrimaryContainer),
-            const SizedBox(width: 4),
+            const SizedBox(width: 5),
           ],
           Text(
             text,
             style: TextStyle(
-              fontSize: 9,
-              letterSpacing: .9,
+              fontSize: 10,
+              fontWeight: FontWeight.w700,
               color: scheme.onPrimaryContainer,
             ),
           ),
@@ -989,6 +1051,7 @@ class _FeaturedMusicCard extends StatelessWidget {
     );
   }
 }
+
 // -----------------------------------------------------------------------------
 // QUICK PICKS
 // -----------------------------------------------------------------------------
@@ -1006,9 +1069,8 @@ class _QuickGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (songs.isEmpty) {
-      return const SizedBox.shrink();
-    }
+    if (songs.isEmpty) return const SizedBox.shrink();
+    final scheme = Theme.of(context).colorScheme;
 
     return GridView.builder(
       shrinkWrap: true,
@@ -1017,29 +1079,23 @@ class _QuickGrid extends StatelessWidget {
       itemCount: songs.length,
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
-        mainAxisExtent: 62,
-        crossAxisSpacing: 9,
-        mainAxisSpacing: 9,
+        mainAxisExtent: 76,
+        crossAxisSpacing: 10,
+        mainAxisSpacing: 10,
       ),
       itemBuilder: (context, index) {
         final music = songs[index];
 
         return Material(
-          color: Theme.of(
-            context,
-          ).colorScheme.surfaceContainerHighest.withValues(alpha: .78),
-          borderRadius: BorderRadius.circular(9),
+          color: scheme.surfaceContainerHighest.withValues(alpha: .72),
+          borderRadius: BorderRadius.circular(17),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
-            onTap: () {
-              player.playMusic(music, sourceQueue: queue);
-            },
+            onTap: () => player.playMusic(music, sourceQueue: queue),
             child: Row(
               children: [
-                Artwork(music: music, size: 62, radius: 0),
-
+                Artwork(music: music, size: 76, radius: 0),
                 const SizedBox(width: 10),
-
                 Expanded(
                   child: Text(
                     music.title,
@@ -1047,13 +1103,19 @@ class _QuickGrid extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       fontSize: 12.5,
-                      height: 1.15,
-                      fontWeight: FontWeight.w500,
+                      height: 1.25,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
-
-                const SizedBox(width: 8),
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(start: 7, end: 10),
+                  child: Icon(
+                    Icons.play_circle_fill_rounded,
+                    color: scheme.primary,
+                    size: 25,
+                  ),
+                ),
               ],
             ),
           ),
@@ -1081,7 +1143,7 @@ class _SquareRail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 205,
+      height: 213,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         physics: const BouncingScrollPhysics(),
@@ -1098,11 +1160,35 @@ class _SquareRail extends StatelessWidget {
               player.playMusic(music, sourceQueue: queue);
             },
             child: SizedBox(
-              width: 146,
+              width: 150,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Artwork(music: music, size: 146, radius: 12),
+                  Stack(
+                    children: [
+                      Artwork(music: music, size: 150, radius: 16),
+                      Positioned(
+                        bottom: 8,
+                        left: 8,
+                        child: Container(
+                          width: 31,
+                          height: 31,
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: .58),
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: Colors.white.withValues(alpha: .22),
+                            ),
+                          ),
+                          child: const Icon(
+                            Icons.play_arrow_rounded,
+                            color: Colors.white,
+                            size: 21,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
 
                   const SizedBox(height: 9),
 
@@ -1218,7 +1304,7 @@ class _AlbumRail extends StatelessWidget {
                   const SizedBox(height: 2),
 
                   Text(
-                    '${album.songCount} tracks',
+                    '${album.songCount} آهنگ',
                     style: TextStyle(
                       fontSize: 11,
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -1242,7 +1328,9 @@ class _AlbumDetailPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
       body: CustomScrollView(
         physics: const BouncingScrollPhysics(),
         slivers: [
@@ -1296,7 +1384,7 @@ class _AlbumDetailPage extends StatelessWidget {
                 const SizedBox(height: 6),
 
                 Text(
-                  '${album.songCount} tracks',
+                  '${album.songCount} آهنگ',
                   style: TextStyle(
                     fontSize: 12,
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -1336,13 +1424,14 @@ class _AlbumDetailPage extends StatelessWidget {
           ),
         ],
       ),
+    ),
     );
   }
 }
 
 // -----------------------------------------------------------------------------
 // GENRE RAIL
-// -----------------------------------------------------------------------------
+
 class _GenreRail extends StatelessWidget {
   final List<String> genres;
   final LibraryController library;
@@ -1355,34 +1444,35 @@ class _GenreRail extends StatelessWidget {
   });
 
   static const List<Color> _colors = [
-    Color(0xFF7B3FA0),
-    Color(0xFF1F6F78),
-    Color(0xFFAA4B42),
-    Color(0xFF536D32),
-    Color(0xFF375A9E),
-    Color(0xFF9A5F28),
+    Color(0xFF7542A3),
+    Color(0xFF187C82),
+    Color(0xFFB34F46),
+    Color(0xFF637D35),
+    Color(0xFF3D65AA),
+    Color(0xFFAA692F),
   ];
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 104,
+      height: 154,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         physics: const BouncingScrollPhysics(),
+        padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 3),
         itemCount: genres.length,
-        separatorBuilder: (_, __) {
-          return const SizedBox(width: 10);
-        },
+        separatorBuilder: (_, __) => const SizedBox(width: 13),
         itemBuilder: (context, index) {
           final genre = genres[index];
           final color = _colors[index % _colors.length];
-
-          final songs = library.filterByGenre(library.onlineMusics, genre);
+          final songs = library.filterByGenre(
+            library.onlineMusics,
+            genre,
+          );
 
           return Material(
-            color: color,
-            borderRadius: BorderRadius.circular(16),
+            color: Colors.transparent,
+            borderRadius: BorderRadius.circular(23),
             clipBehavior: Clip.antiAlias,
             child: InkWell(
               onTap: songs.isEmpty
@@ -1399,48 +1489,116 @@ class _GenreRail extends StatelessWidget {
                         ),
                       );
                     },
-              child: SizedBox(
-                width: 158,
+              child: Ink(
+                width: 218,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topRight,
+                    end: Alignment.bottomLeft,
+                    colors: [
+                      Color.lerp(color, Colors.white, .13)!,
+                      color,
+                      Color.lerp(color, Colors.black, .22)!,
+                    ],
+                  ),
+                  borderRadius: BorderRadius.circular(23),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: .13),
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: color.withValues(alpha: .20),
+                      blurRadius: 13,
+                      offset: const Offset(0, 6),
+                    ),
+                  ],
+                ),
                 child: Stack(
                   children: [
                     Positioned(
-                      right: -10,
-                      bottom: -18,
+                      right: -24,
+                      bottom: -34,
                       child: Transform.rotate(
-                        angle: -.22,
+                        angle: -.28,
                         child: Icon(
                           Icons.album_rounded,
-                          size: 76,
-                          color: Colors.white.withValues(alpha: .18),
+                          size: 150,
+                          color: Colors.white.withValues(alpha: .12),
                         ),
                       ),
                     ),
-
+                    Positioned(
+                      right: 24,
+                      top: 24,
+                      child: Container(
+                        width: 72,
+                        height: 72,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: .10),
+                            width: 1.5,
+                          ),
+                        ),
+                      ),
+                    ),
                     Padding(
-                      padding: const EdgeInsets.all(14),
+                      padding: const EdgeInsets.all(17),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
+                          Row(
+                            children: [
+                              Container(
+                                width: 34,
+                                height: 34,
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withValues(alpha: .17),
+                                  borderRadius: BorderRadius.circular(11),
+                                ),
+                                child: const Icon(
+                                  Icons.graphic_eq_rounded,
+                                  color: Colors.white,
+                                  size: 20,
+                                ),
+                              ),
+                              const Spacer(),
+                              Icon(
+                                Icons.arrow_outward_rounded,
+                                color: Colors.white.withValues(alpha: .75),
+                                size: 19,
+                              ),
+                            ],
+                          ),
+                          const Spacer(),
                           Text(
                             genre,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                              fontSize: 17,
-                              height: 1.05,
-                              fontWeight: FontWeight.w600,
+                              fontSize: 21,
+                              height: 1.15,
+                              fontWeight: FontWeight.w700,
                               color: Colors.white,
                             ),
                           ),
-
-                          const Spacer(),
-
-                          Text(
-                            '${songs.length} songs',
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: Colors.white.withValues(alpha: .75),
-                            ),
+                          const SizedBox(height: 8),
+                          Row(
+                            children: [
+                              Icon(
+                                Icons.music_note_rounded,
+                                size: 14,
+                                color: Colors.white.withValues(alpha: .8),
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                '${songs.length} آهنگ',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.white.withValues(alpha: .85),
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
@@ -1455,7 +1613,6 @@ class _GenreRail extends StatelessWidget {
     );
   }
 }
-
 class _GenrePage extends StatelessWidget {
   final String genre;
   final List<MusicModel> songs;
@@ -1471,7 +1628,9 @@ class _GenrePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final player = Get.find<PlayerController>();
 
-    return Scaffold(
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
       bottomNavigationBar: SafeArea(
         child: Padding(padding: const EdgeInsets.all(8), child: MiniPlayer()),
       ),
@@ -1526,7 +1685,7 @@ class _GenrePage extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          '${songs.length} songs',
+                          '${songs.length} آهنگ',
                           style: TextStyle(
                             color: Theme.of(
                               context,
@@ -1564,6 +1723,7 @@ class _GenrePage extends StatelessWidget {
           ),
         ],
       ),
+    ),
     );
   }
 } // -----------------------------------------------------------------------------
@@ -1684,14 +1844,22 @@ class _SearchTabState extends State<_SearchTab> {
               sliver: SliverList(
                 delegate: SliverChildListDelegate([
                   const Text(
-                    'Search',
+                    'جست‌وجو',
                     style: TextStyle(
                       fontSize: 30,
                       height: 1,
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -.6,
                     ),
                   ),
-
+                  const SizedBox(height: 7),
+                  Text(
+                    'اسم آهنگ، خواننده یا آلبوم را بنویس',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                  ),
                   const SizedBox(height: 20),
 
                   TextField(
@@ -1708,7 +1876,7 @@ class _SearchTabState extends State<_SearchTab> {
                               icon: const Icon(Icons.close_rounded),
                             )
                           : null,
-                      hintText: 'Songs, artists, albums, genres...',
+                      hintText: 'نام آهنگ، هنرمند، آلبوم یا سبک...',
                     ),
                   ),
 
@@ -1777,8 +1945,8 @@ class _SearchTabState extends State<_SearchTab> {
       sliver: SliverList(
         delegate: SliverChildListDelegate([
           const _SectionHeader(
-            title: 'Browse',
-            subtitle: 'Explore your music library',
+            title: 'مرور موسیقی',
+            subtitle: 'در میان دنیای موسیقی بگرد',
           ),
 
           if (genres.isNotEmpty) ...[
@@ -1812,8 +1980,8 @@ class _SearchTabState extends State<_SearchTab> {
           ],
 
           const _SectionHeader(
-            title: 'Recently added',
-            subtitle: 'Music from your catalog',
+            title: 'تازه‌اضافه‌شده‌ها',
+            subtitle: 'آهنگ‌های تازه کاتالوگ',
           ),
 
           const SizedBox(height: 8),
@@ -1845,7 +2013,7 @@ class _SearchTabState extends State<_SearchTab> {
               children: [
                 Icon(Icons.search_off_rounded, size: 54),
                 SizedBox(height: 12),
-                Text('No results found', style: TextStyle(fontSize: 17)),
+                Text('نتیجه‌ای پیدا نشد', style: TextStyle(fontSize: 17)),
               ],
             ),
           ),
@@ -1860,8 +2028,8 @@ class _SearchTabState extends State<_SearchTab> {
           if (_type == _SearchType.all || _type == _SearchType.artists)
             if (artists.isNotEmpty) ...[
               _SectionHeader(
-                title: 'Artists',
-                subtitle: '${artists.length} found',
+                title: 'هنرمندان',
+                subtitle: '${artists.length} مورد',
               ),
 
               const SizedBox(height: 6),
@@ -1883,7 +2051,7 @@ class _SearchTabState extends State<_SearchTab> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
-                      subtitle: Text('${artist.songCount} songs'),
+                      subtitle: Text('${artist.songCount} آهنگ'),
                       trailing: const Icon(Icons.chevron_right_rounded),
                       onTap: () {
                         _openArtist(artist);
@@ -1897,8 +2065,8 @@ class _SearchTabState extends State<_SearchTab> {
           if (_type == _SearchType.all || _type == _SearchType.albums)
             if (albums.isNotEmpty) ...[
               _SectionHeader(
-                title: 'Albums',
-                subtitle: '${albums.length} found',
+                title: 'آلبوم‌ها',
+                subtitle: '${albums.length} مورد',
               ),
 
               const SizedBox(height: 12),
@@ -1971,7 +2139,7 @@ class _SearchTabState extends State<_SearchTab> {
 
           if (_type == _SearchType.all || _type == _SearchType.songs)
             if (songs.isNotEmpty) ...[
-              _SectionHeader(title: 'Songs', subtitle: '${songs.length} found'),
+              _SectionHeader(title: 'آهنگ‌ها', subtitle: '${songs.length} مورد'),
 
               const SizedBox(height: 8),
 
@@ -2000,10 +2168,10 @@ class _SearchFilterBar extends StatelessWidget {
       physics: const BouncingScrollPhysics(),
       child: Row(
         children: [
-          _chip(label: 'All', value: _SearchType.all),
-          _chip(label: 'Songs', value: _SearchType.songs),
-          _chip(label: 'Artists', value: _SearchType.artists),
-          _chip(label: 'Albums', value: _SearchType.albums),
+          _chip(label: 'همه', value: _SearchType.all),
+          _chip(label: 'آهنگ‌ها', value: _SearchType.songs),
+          _chip(label: 'هنرمندان', value: _SearchType.artists),
+          _chip(label: 'آلبوم‌ها', value: _SearchType.albums),
         ],
       ),
     );
@@ -2143,7 +2311,7 @@ class _LibraryTabState extends State<_LibraryTab> {
 
                       const Expanded(
                         child: Text(
-                          'Your Library',
+                          'کتابخانه موسیقی',
                           style: TextStyle(
                             fontSize: 27,
                             fontWeight: FontWeight.w600,
@@ -2152,7 +2320,7 @@ class _LibraryTabState extends State<_LibraryTab> {
                       ),
 
                       IconButton(
-                        tooltip: 'Search',
+                        tooltip: 'جست‌وجو',
                         onPressed: widget.onOpenSearch,
                         icon: const Icon(Icons.search_rounded),
                       ),
@@ -2164,13 +2332,13 @@ class _LibraryTabState extends State<_LibraryTab> {
                   _libraryTile(
                     context: context,
                     icon: Icons.favorite_rounded,
-                    title: 'Liked Songs',
-                    subtitle: '${favorites.length} songs',
+                    title: 'آهنگ‌های پسندیده',
+                    subtitle: '${favorites.length} آهنگ',
                     colors: const [Color(0xFF5B3FD6), Color(0xFF8B7CFF)],
 
                     onTap: () {
                       _openMusicList(
-                        title: 'Liked Songs',
+                        title: 'آهنگ‌های پسندیده',
                         songs: favorites,
                         onReorder: library.reorderFavorites,
                         sortKey: 'favorites',
@@ -2183,14 +2351,14 @@ class _LibraryTabState extends State<_LibraryTab> {
                   _libraryTile(
                     context: context,
                     icon: Icons.offline_pin_rounded,
-                    title: 'Offline Gallery',
+                    title: 'گالری آفلاین',
                     subtitle:
-                        '${offlineSongs.length} songs • '
+                        '${offlineSongs.length} آهنگ • '
                         '${cache.formattedCacheSize}',
                     colors: const [Color(0xFF1F7A64), Color(0xFF42B991)],
                     onTap: () {
                       _openMusicList(
-                        title: 'Offline Gallery',
+                        title: 'گالری آفلاین',
                         songs: offlineSongs,
                         offlineMode: true,
                         sortKey: 'offline',
@@ -2203,8 +2371,8 @@ class _LibraryTabState extends State<_LibraryTab> {
                   _libraryTile(
                     context: context,
                     icon: Icons.queue_music_rounded,
-                    title: 'Playlists',
-                    subtitle: '${playlists.length} playlists',
+                    title: 'فهرست‌های پخش',
+                    subtitle: '${playlists.length} فهرست پخش',
                     colors: const [Color(0xFFB65E24), Color(0xFFE5914F)],
                     onTap: _openPlaylists,
                   ),
@@ -2214,8 +2382,8 @@ class _LibraryTabState extends State<_LibraryTab> {
                   _libraryTile(
                     context: context,
                     icon: Icons.person_rounded,
-                    title: 'Artists',
-                    subtitle: '${artists.length} artists',
+                    title: 'هنرمندان',
+                    subtitle: '${artists.length} هنرمند',
                     colors: const [Color(0xFF3066BE), Color(0xFF6395E8)],
                     onTap: _openArtists,
                   ),
@@ -2226,7 +2394,7 @@ class _LibraryTabState extends State<_LibraryTab> {
                     children: [
                       const Expanded(
                         child: Text(
-                          'All music',
+                          'همه آهنگ‌ها',
                           style: TextStyle(
                             fontSize: 21,
                             fontWeight: FontWeight.w600,
@@ -2235,7 +2403,7 @@ class _LibraryTabState extends State<_LibraryTab> {
                       ),
 
                       Text(
-                        '${songs.length} tracks',
+                        '${songs.length} آهنگ',
                         style: TextStyle(
                           fontSize: 12,
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -2250,8 +2418,8 @@ class _LibraryTabState extends State<_LibraryTab> {
                     _Empty(
                       onTap: library.loadOnline,
                       icon: Icons.library_music_outlined,
-                      title: 'Your library is empty',
-                      text: 'Refresh your online catalog to see music here.',
+                      title: 'کتابخانه‌ات خالی است',
+                      text: 'کاتالوگ آنلاین را تازه‌سازی کن تا آهنگ‌ها اینجا نمایش داده شوند.',
                     ),
                 ]),
               ),
@@ -2387,12 +2555,12 @@ class _LibraryTabState extends State<_LibraryTab> {
 
     final result = await Get.dialog<String>(
       AlertDialog(
-        title: const Text('Create playlist'),
+        title: const Text('ساخت فهرست پخش'),
         content: TextField(
           controller: controller,
           autofocus: true,
           textInputAction: TextInputAction.done,
-          decoration: const InputDecoration(hintText: 'Playlist name'),
+          decoration: const InputDecoration(hintText: 'نام فهرست پخش'),
           onSubmitted: (value) {
             Get.back(result: value);
           },
@@ -2402,13 +2570,13 @@ class _LibraryTabState extends State<_LibraryTab> {
             onPressed: () {
               Get.back();
             },
-            child: const Text('Cancel'),
+            child: const Text('لغو'),
           ),
           FilledButton(
             onPressed: () {
               Get.back(result: controller.text);
             },
-            child: const Text('Create'),
+            child: const Text('ساختن'),
           ),
         ],
       ),
@@ -2431,7 +2599,7 @@ class _LibraryTabState extends State<_LibraryTab> {
 
     final result = await Get.dialog<String>(
       AlertDialog(
-        title: const Text('Rename playlist'),
+        title: const Text('تغییر نام فهرست'),
         content: TextField(
           controller: controller,
           autofocus: true,
@@ -2441,12 +2609,12 @@ class _LibraryTabState extends State<_LibraryTab> {
           },
         ),
         actions: [
-          TextButton(onPressed: Get.back, child: const Text('Cancel')),
+          TextButton(onPressed: Get.back, child: const Text('لغو')),
           FilledButton(
             onPressed: () {
               Get.back(result: controller.text);
             },
-            child: const Text('Save'),
+            child: const Text('پسندیدن'),
           ),
         ],
       ),
@@ -2463,23 +2631,23 @@ class _LibraryTabState extends State<_LibraryTab> {
     final confirmed =
         await Get.dialog<bool>(
           AlertDialog(
-            title: const Text('Delete playlist?'),
+            title: const Text('فهرست پخش حذف شود؟'),
             content: const Text(
-              'The playlist will be deleted. '
-              'Your music files will not be removed.',
+              'این فهرست پخش حذف می‌شود. '
+              'فایل‌های موسیقی حذف نخواهند شد.',
             ),
             actions: [
               TextButton(
                 onPressed: () {
                   Get.back(result: false);
                 },
-                child: const Text('Cancel'),
+                child: const Text('لغو'),
               ),
               FilledButton(
                 onPressed: () {
                   Get.back(result: true);
                 },
-                child: const Text('Delete'),
+                child: const Text('حذف'),
               ),
             ],
           ),
@@ -2564,7 +2732,7 @@ class _MusicCollectionPageState extends State<_MusicCollectionPage> {
     try {
       await _box.write(_sortStorageKey, type.index);
     } catch (e) {
-      debugPrint('Save sort error: $e');
+      debugPrint('خطا در ذخیره‌سازی مرتب‌سازی: $e');
     }
   }
 
@@ -2583,8 +2751,8 @@ class _MusicCollectionPageState extends State<_MusicCollectionPage> {
       });
     } catch (e) {
       Get.snackbar(
-        'Error',
-        'Could not remove song',
+        'خطا',
+        'حذف آهنگ ممکن نشد',
         snackPosition: SnackPosition.BOTTOM,
       );
     }
@@ -2620,7 +2788,7 @@ class _MusicCollectionPageState extends State<_MusicCollectionPage> {
     try {
       await widget.onReorder?.call(oldIndex, newIndex);
     } catch (e) {
-      debugPrint('Reorder error: $e');
+      debugPrint('خطا در جابه‌جایی: $e');
     }
   }
 
@@ -2629,7 +2797,9 @@ class _MusicCollectionPageState extends State<_MusicCollectionPage> {
     final scheme = Theme.of(context).colorScheme;
     final coverMusic = _songs.isNotEmpty ? _songs.first : null;
 
-    return Scaffold(
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
       bottomNavigationBar: SafeArea(
         child: Padding(padding: const EdgeInsets.all(8), child: MiniPlayer()),
       ),
@@ -2693,7 +2863,7 @@ class _MusicCollectionPageState extends State<_MusicCollectionPage> {
             actions: [
               PopupMenuButton<MusicSortType>(
                 icon: const Icon(Icons.sort),
-                tooltip: 'Sort',
+                tooltip: 'مرتب‌سازی',
                 initialValue: _sortType,
                 onSelected: _changeSort,
                 itemBuilder: (context) {
@@ -2721,12 +2891,12 @@ class _MusicCollectionPageState extends State<_MusicCollectionPage> {
                   children: [
                     Expanded(
                       child: Text(
-                        '${_displaySongs.length} songs',
+                        '${_displaySongs.length} آهنگ',
                         style: TextStyle(color: scheme.onSurfaceVariant),
                       ),
                     ),
                     IconButton(
-                      tooltip: 'Shuffle',
+                      tooltip: 'پخش تصادفی',
                       onPressed: () {
                         widget.player.playMusic(
                           _displaySongs.first,
@@ -2745,7 +2915,7 @@ class _MusicCollectionPageState extends State<_MusicCollectionPage> {
                         );
                       },
                       icon: const Icon(Icons.play_arrow_rounded),
-                      label: const Text('Play'),
+                      label: const Text('پخش'),
                     ),
                   ],
                 ),
@@ -2758,8 +2928,8 @@ class _MusicCollectionPageState extends State<_MusicCollectionPage> {
               child: Center(
                 child: Text(
                   widget.offlineMode
-                      ? 'No cached music yet'
-                      : 'Nothing here yet',
+                      ? 'هنوز آهنگی ذخیره نشده'
+                      : 'هنوز چیزی اینجا نیست',
                 ),
               ),
             )
@@ -2852,6 +3022,7 @@ class _MusicCollectionPageState extends State<_MusicCollectionPage> {
           ],
         ],
       ),
+    ),
     );
   }
 }
@@ -2864,16 +3035,18 @@ class _ArtistsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
       bottomNavigationBar: SafeArea(
         child: Padding(padding: EdgeInsets.all(8), child: MiniPlayer()),
       ),
-      appBar: AppBar(title: const Text('Artists')),
+      appBar: AppBar(title: const Text('هنرمندان')),
       body: Obx(() {
         final artists = library.artists;
 
         if (artists.isEmpty) {
-          return const Center(child: Text('No artists found'));
+          return const Center(child: Text('هنرمندی پیدا نشد'));
         }
 
         return ListView.separated(
@@ -2908,7 +3081,7 @@ class _ArtistsPage extends StatelessWidget {
                   fontWeight: FontWeight.w600,
                 ),
               ),
-              subtitle: Text('${artist.songCount} songs'),
+              subtitle: Text('${artist.songCount} آهنگ'),
               trailing: const Icon(Icons.chevron_right_rounded),
               onTap: () {
                 Get.to(() => _ArtistDetailPage(artist: artist, player: player));
@@ -2917,6 +3090,7 @@ class _ArtistsPage extends StatelessWidget {
           },
         );
       }),
+    ),
     );
   }
 }
@@ -2931,7 +3105,9 @@ class _ArtistDetailPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
 
-    return Scaffold(
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
       bottomNavigationBar: SafeArea(
         child: Padding(padding: EdgeInsets.all(8), child: MiniPlayer()),
       ),
@@ -2984,7 +3160,7 @@ class _ArtistDetailPage extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        '${artist.songCount} songs',
+                        '${artist.songCount} آهنگ',
                         style: TextStyle(color: scheme.onSurfaceVariant),
                       ),
                     ),
@@ -2998,14 +3174,14 @@ class _ArtistDetailPage extends StatelessWidget {
                               );
                             },
                       icon: const Icon(Icons.play_arrow_rounded),
-                      label: const Text('Play'),
+                      label: const Text('پخش'),
                     ),
                   ],
                 ),
 
                 const SizedBox(height: 28),
 
-                const _SectionHeader(title: 'All songs'),
+                const _SectionHeader(title: 'همه آهنگ‌ها'),
 
                 const SizedBox(height: 10),
 
@@ -3021,6 +3197,7 @@ class _ArtistDetailPage extends StatelessWidget {
           ),
         ],
       ),
+    ),
     );
   }
 }
@@ -3033,16 +3210,18 @@ class _AlbumsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
       bottomNavigationBar: SafeArea(
         child: Padding(padding: EdgeInsets.all(8), child: MiniPlayer()),
       ),
-      appBar: AppBar(title: const Text('Albums')),
+      appBar: AppBar(title: const Text('آلبوم‌ها')),
       body: Obx(() {
         final albums = library.albums;
 
         if (albums.isEmpty) {
-          return const Center(child: Text('No albums found'));
+          return const Center(child: Text('آلبومی پیدا نشد'));
         }
 
         return GridView.builder(
@@ -3119,7 +3298,7 @@ class _AlbumsPage extends StatelessWidget {
                   const SizedBox(height: 2),
 
                   Text(
-                    '${album.songCount} tracks',
+                    '${album.songCount} آهنگ',
                     style: TextStyle(
                       fontSize: 10,
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -3131,6 +3310,7 @@ class _AlbumsPage extends StatelessWidget {
           },
         );
       }),
+    ),
     );
   }
 }
@@ -3155,15 +3335,17 @@ class _UserPlaylistsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
       bottomNavigationBar: SafeArea(
         child: Padding(padding: EdgeInsets.all(8), child: MiniPlayer()),
       ),
       appBar: AppBar(
-        title: const Text('Playlists'),
+        title: const Text('فهرست‌های پخش'),
         actions: [
           IconButton(
-            tooltip: 'Create playlist',
+            tooltip: 'ساخت فهرست پخش',
             onPressed: onCreatePlaylist,
             icon: const Icon(Icons.add_rounded),
           ),
@@ -3172,7 +3354,7 @@ class _UserPlaylistsPage extends StatelessWidget {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: onCreatePlaylist,
         icon: const Icon(Icons.add_rounded),
-        label: const Text('New playlist'),
+        label: const Text('فهرست تازه'),
       ),
       body: Obx(() {
         final playlists = library.playlists;
@@ -3189,14 +3371,14 @@ class _UserPlaylistsPage extends StatelessWidget {
                   const SizedBox(height: 16),
 
                   const Text(
-                    'No playlists yet',
+                    'هنوز فهرست پخشی نساخته‌ای',
                     style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
                   ),
 
                   const SizedBox(height: 8),
 
                   Text(
-                    'Create a playlist and add your favorite tracks.',
+                    'یک فهرست بساز و آهنگ‌های محبوبت را به آن اضافه کن.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -3208,7 +3390,7 @@ class _UserPlaylistsPage extends StatelessWidget {
                   FilledButton.icon(
                     onPressed: onCreatePlaylist,
                     icon: const Icon(Icons.add_rounded),
-                    label: const Text('Create playlist'),
+                    label: const Text('ساخت فهرست پخش'),
                   ),
                 ],
               ),
@@ -3241,7 +3423,7 @@ class _UserPlaylistsPage extends StatelessWidget {
                 style: const TextStyle(fontWeight: FontWeight.w600),
               ),
 
-              subtitle: Text('${songs.length} songs'),
+              subtitle: Text('${songs.length} آهنگ'),
 
               trailing: PopupMenuButton<String>(
                 onSelected: (value) {
@@ -3254,8 +3436,8 @@ class _UserPlaylistsPage extends StatelessWidget {
                   }
                 },
                 itemBuilder: (_) => const [
-                  PopupMenuItem(value: 'rename', child: Text('Rename')),
-                  PopupMenuItem(value: 'delete', child: Text('Delete')),
+                  PopupMenuItem(value: 'rename', child: Text('تغییر نام')),
+                  PopupMenuItem(value: 'delete', child: Text('حذف')),
                 ],
               ),
 
@@ -3283,6 +3465,7 @@ class _UserPlaylistsPage extends StatelessWidget {
           },
         );
       }),
+    ),
     );
   }
 }
@@ -3385,7 +3568,7 @@ class _SongRow extends StatelessWidget {
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: const Icon(Icons.play_arrow_rounded),
-                  title: const Text('Play now'),
+                  title: const Text('پخش همین آهنگ'),
                   onTap: () {
                     Navigator.pop(sheetContext);
 
@@ -3408,8 +3591,8 @@ class _SongRow extends StatelessWidget {
                   ),
                   title: Text(
                     isFavorite
-                        ? 'Remove from Liked Songs'
-                        : 'Add to Liked Songs',
+                        ? 'حذف از آهنگ‌های پسندیده'
+                        : 'افزودن به آهنگ‌های پسندیده',
                   ),
                   onTap: () async {
                     try {
@@ -3424,7 +3607,7 @@ class _SongRow extends StatelessWidget {
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: const Icon(Icons.playlist_add_rounded),
-                  title: const Text('Add to playlist'),
+                  title: const Text('افزودن به فهرست پخش'),
                   onTap: () {
                     Navigator.pop(sheetContext);
 
@@ -3443,7 +3626,7 @@ class _SongRow extends StatelessWidget {
                       color: Colors.red,
                     ),
                     title: const Text(
-                      'Remove from this playlist',
+                      'حذف از این فهرست',
                       style: TextStyle(color: Colors.red),
                     ),
                     onTap: () async {
@@ -3451,18 +3634,18 @@ class _SongRow extends StatelessWidget {
 
                       final confirmed = await Get.dialog<bool>(
                         AlertDialog(
-                          title: const Text('Remove song?'),
+                          title: const Text('آهنگ حذف شود؟'),
                           content: Text(
-                            'Remove "${music.title}" from this playlist?',
+                            '${music.title} از این فهرست پخش حذف شود؟',
                           ),
                           actions: [
                             TextButton(
                               onPressed: () => Get.back(result: false),
-                              child: const Text('Cancel'),
+                              child: const Text('لغو'),
                             ),
                             FilledButton(
                               onPressed: () => Get.back(result: true),
-                              child: const Text('Remove'),
+                              child: const Text('حذف کردن'),
                             ),
                           ],
                         ),
@@ -3474,14 +3657,14 @@ class _SongRow extends StatelessWidget {
                         await onRemove!(music);
 
                         Get.snackbar(
-                          'Removed',
-                          '${music.title} removed from playlist',
+                          'حذف شد',
+                          '${music.title} از فهرست حذف شد',
                           snackPosition: SnackPosition.BOTTOM,
                         );
                       } catch (_) {
                         Get.snackbar(
-                          'Error',
-                          'Could not remove song',
+                          'خطا',
+                          'حذف آهنگ ممکن نشد',
                           snackPosition: SnackPosition.BOTTOM,
                         );
                       }
@@ -3513,10 +3696,10 @@ class _SongRow extends StatelessWidget {
                           ),
                     title: Text(
                       isDownloading
-                          ? 'Downloading...'
+                          ? 'در حال دریافت...'
                           : isCached
-                          ? 'Remove offline download'
-                          : 'Make available offline',
+                          ? 'حذف نسخه آفلاین'
+                          : 'ذخیره برای پخش آفلاین',
                     ),
                     subtitle: isDownloading && progress > 0
                         ? Text('${(progress * 100).toStringAsFixed(0)}%')
@@ -3541,7 +3724,7 @@ class _SongRow extends StatelessWidget {
                 //   ListTile(
                 //     contentPadding: EdgeInsets.zero,
                 //     leading: const Icon(Icons.album_outlined),
-                //     title: const Text('Album'),
+                //     title: const Text('آلبوم'),
                 //     subtitle: Text(
                 //       music.album!,
                 //       maxLines: 1,
@@ -3552,7 +3735,7 @@ class _SongRow extends StatelessWidget {
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     leading: const Icon(Icons.graphic_eq_rounded),
-                    title: const Text('Genre'),
+                    title: const Text('سبک موسیقی'),
                     subtitle: Text(
                       music.genre!,
                       maxLines: 1,
@@ -3564,7 +3747,7 @@ class _SongRow extends StatelessWidget {
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     leading: const Icon(Icons.edit_note_rounded),
-                    title: const Text('Lyricist'),
+                    title: const Text('ترانه‌سرا'),
                     subtitle: Text(
                       music.lyricist!,
                       maxLines: 1,
@@ -3597,7 +3780,7 @@ class _SongRow extends StatelessWidget {
                   children: [
                     const Expanded(
                       child: Text(
-                        'Add to playlist',
+                        'افزودن به فهرست پخش',
                         style: TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.w600,
@@ -3605,7 +3788,7 @@ class _SongRow extends StatelessWidget {
                       ),
                     ),
                     IconButton(
-                      tooltip: 'Create playlist',
+                      tooltip: 'ساخت فهرست پخش',
                       onPressed: () {
                         Navigator.pop(sheetContext);
 
@@ -3626,7 +3809,7 @@ class _SongRow extends StatelessWidget {
                         const Icon(Icons.queue_music_rounded, size: 52),
                         const SizedBox(height: 12),
                         const Text(
-                          'No playlists yet',
+                          'هنوز فهرست پخشی نساخته‌ای',
                           style: TextStyle(
                             fontSize: 17,
                             fontWeight: FontWeight.w600,
@@ -3640,7 +3823,7 @@ class _SongRow extends StatelessWidget {
                             _createAndAddPlaylist(context);
                           },
                           icon: const Icon(Icons.add_rounded),
-                          label: const Text('Create playlist'),
+                          label: const Text('ساخت فهرست پخش'),
                         ),
                       ],
                     ),
@@ -3673,7 +3856,7 @@ class _SongRow extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
-                          subtitle: Text('${playlist.musicIds.length} songs'),
+                          subtitle: Text('${playlist.musicIds.length} آهنگ'),
                           trailing: contains
                               ? Icon(
                                   Icons.check_circle_rounded,
@@ -3694,8 +3877,8 @@ class _SongRow extends StatelessWidget {
                                     }
 
                                     Get.snackbar(
-                                      'Added to playlist',
-                                      '${music.title} added to ${playlist.name}',
+                                      'به فهرست اضافه شد',
+                                      '${music.title} به ${playlist.name} اضافه شد',
                                       snackPosition: SnackPosition.BOTTOM,
                                     );
                                   } catch (_) {}
@@ -3717,12 +3900,12 @@ class _SongRow extends StatelessWidget {
 
     final name = await Get.dialog<String>(
       AlertDialog(
-        title: const Text('Create playlist'),
+        title: const Text('ساخت فهرست پخش'),
         content: TextField(
           controller: textController,
           autofocus: true,
           textInputAction: TextInputAction.done,
-          decoration: const InputDecoration(hintText: 'Playlist name'),
+          decoration: const InputDecoration(hintText: 'نام فهرست پخش'),
           onSubmitted: (value) {
             Get.back(result: value);
           },
@@ -3732,13 +3915,13 @@ class _SongRow extends StatelessWidget {
             onPressed: () {
               Get.back();
             },
-            child: const Text('Cancel'),
+            child: const Text('لغو'),
           ),
           FilledButton(
             onPressed: () {
               Get.back(result: textController.text);
             },
-            child: const Text('Create'),
+            child: const Text('ساختن'),
           ),
         ],
       ),
@@ -3758,8 +3941,8 @@ class _SongRow extends StatelessWidget {
       await library.addToPlaylist(playlist.id, music);
 
       Get.snackbar(
-        'Playlist created',
-        '${music.title} added to ${playlist.name}',
+        'فهرست ساخته شد',
+        '${music.title} به ${playlist.name} اضافه شد',
         snackPosition: SnackPosition.BOTTOM,
       );
     } catch (_) {}
@@ -3774,13 +3957,24 @@ class _SongRow extends StatelessWidget {
 
       final isCached = cache.isCached(music.id);
 
-      return InkWell(
-        borderRadius: BorderRadius.circular(10),
-        onTap: () {
-          player.playMusic(music, sourceQueue: queue);
-        },
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 6),
+      return Container(
+        margin: const EdgeInsets.only(bottom: 6),
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surfaceContainerLow
+              .withValues(alpha: .72),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: Theme.of(context).colorScheme.outlineVariant
+                .withValues(alpha: .22),
+          ),
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: () {
+            player.playMusic(music, sourceQueue: queue);
+          },
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
           child: Row(
             children: [
               Stack(
@@ -3862,7 +4056,7 @@ class _SongRow extends StatelessWidget {
                 ),
 
               IconButton(
-                tooltip: 'More options',
+                tooltip: 'گزینه‌های بیشتر',
                 onPressed: () {
                   _showOptions(context);
                 },
@@ -3871,6 +4065,7 @@ class _SongRow extends StatelessWidget {
             ],
           ),
         ),
+      ),
       );
     });
   }
@@ -3905,9 +4100,20 @@ class _SectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
+        Container(
+          width: 4,
+          height: subtitle == null ? 23 : 34,
+          decoration: BoxDecoration(
+            color: scheme.primary,
+            borderRadius: BorderRadius.circular(8),
+          ),
+        ),
+        const SizedBox(width: 10),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -3915,34 +4121,40 @@ class _SectionHeader extends StatelessWidget {
               Text(
                 title,
                 style: const TextStyle(
-                  fontSize: 22,
-                  height: 1,
-                  fontWeight: FontWeight.w600,
+                  fontSize: 20,
+                  height: 1.15,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -.35,
                 ),
               ),
-
               if (subtitle != null) ...[
-                const SizedBox(height: 6),
+                const SizedBox(height: 4),
                 Text(
                   subtitle!,
                   style: TextStyle(
-                    fontSize: 12,
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    fontSize: 11.5,
+                    color: scheme.onSurfaceVariant,
                   ),
                 ),
               ],
             ],
           ),
         ),
-
         if (actionText != null && onAction != null)
           TextButton(
             onPressed: onAction,
             style: TextButton.styleFrom(
               visualDensity: VisualDensity.compact,
-              padding: const EdgeInsets.symmetric(horizontal: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+              foregroundColor: scheme.primary,
             ),
-            child: Text(actionText!, style: const TextStyle(fontSize: 12)),
+            child: Text(
+              actionText!,
+              style: const TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
           ),
       ],
     );
@@ -3978,9 +4190,24 @@ class _Empty extends StatelessWidget {
             height: 82,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: Theme.of(context).colorScheme.surfaceContainerHighest,
+              gradient: LinearGradient(
+                begin: Alignment.topRight,
+                end: Alignment.bottomLeft,
+                colors: [
+                  Theme.of(context).colorScheme.primary,
+                  Theme.of(context).colorScheme.tertiary,
+                ],
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Theme.of(context).colorScheme.primary
+                      .withValues(alpha: .22),
+                  blurRadius: 22,
+                  offset: const Offset(0, 9),
+                ),
+              ],
             ),
-            child: Icon(icon, size: 36),
+            child: Icon(icon, size: 36, color: Colors.white),
           ),
 
           const SizedBox(height: 18),
@@ -4007,7 +4234,7 @@ class _Empty extends StatelessWidget {
           FilledButton.icon(
             onPressed: onTap,
             icon: const Icon(Icons.refresh_rounded),
-            label: const Text('Refresh'),
+            label: const Text('تلاش دوباره'),
           ),
         ],
       ),
@@ -4222,7 +4449,7 @@ class _UserPlaylistRail extends StatelessWidget {
                   ),
                   const SizedBox(height: 3),
                   Text(
-                    '${songs.length} songs',
+                    '${songs.length} آهنگ',
                     style: TextStyle(
                       fontSize: 12,
                       color: scheme.onSurfaceVariant,
@@ -4291,7 +4518,7 @@ class _ArtistRail extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    '${artist.songCount} songs',
+                    '${artist.songCount} آهنگ',
                     style: TextStyle(
                       fontSize: 11,
                       color: scheme.onSurfaceVariant,

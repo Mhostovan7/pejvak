@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
@@ -5,12 +6,11 @@ import 'package:get_storage/get_storage.dart';
 class SettingsController extends GetxController {
   final GetStorage _box = GetStorage();
 
-  final themeMode = ThemeMode.system.obs;
+  final themeMode = ThemeMode.dark.obs;
   final accentSeed = 0xFF7C4DFF.obs;
 
   final rememberQueue = true.obs;
   final autoPlayOnline = false.obs;
-
   final autoSaveOffline = false.obs;
 
   final List<int> accentChoices = const [
@@ -29,99 +29,58 @@ class SettingsController extends GetxController {
   }
 
   void _load() {
-    final mode =
-        _box.read<String>('theme_mode') ??
-        'system';
-
-    themeMode.value = switch (mode) {
-      'light' => ThemeMode.light,
-      'dark' => ThemeMode.dark,
-      _ => ThemeMode.system,
-    };
+    themeMode.value = ThemeMode.dark;
 
     accentSeed.value =
-        _box.read<int>('accent_seed') ??
-        0xFF7C4DFF;
+        _box.read<int>('accent_seed') ?? 0xFF7C4DFF;
 
     rememberQueue.value =
-        _box.read<bool>('remember_queue') ??
-        true;
+        _box.read<bool>('remember_queue') ?? true;
 
     autoPlayOnline.value =
-        _box.read<bool>('autoplay_online') ??
-        false;
+        _box.read<bool>('autoplay_online') ?? false;
 
     autoSaveOffline.value =
-        _box.read<bool>('auto_save_offline') ??
-        false;
+        _box.read<bool>('auto_save_offline') ?? false;
   }
 
-  Future<void> setThemeMode(
-    ThemeMode mode,
-  ) async {
-    themeMode.value = mode;
+  Future<void> setThemeMode(ThemeMode mode) async {
+    themeMode.value = ThemeMode.dark;
 
     try {
-      await _box.write(
-        'theme_mode',
-        switch (mode) {
-          ThemeMode.light => 'light',
-          ThemeMode.dark => 'dark',
-          _ => 'system',
-        },
-      );
+      await _box.write('theme_mode', 'dark');
     } catch (_) {}
   }
 
-  Future<void> setAccent(
-    int value,
-  ) async {
+  Future<void> setAccent(int value) async {
     accentSeed.value = value;
 
     try {
-      await _box.write(
-        'accent_seed',
-        value,
-      );
+      await _box.write('accent_seed', value);
     } catch (_) {}
   }
 
-  Future<void> setRememberQueue(
-    bool value,
-  ) async {
+  Future<void> setRememberQueue(bool value) async {
     rememberQueue.value = value;
 
     try {
-      await _box.write(
-        'remember_queue',
-        value,
-      );
+      await _box.write('remember_queue', value);
     } catch (_) {}
   }
 
-  Future<void> setAutoPlayOnline(
-    bool value,
-  ) async {
+  Future<void> setAutoPlayOnline(bool value) async {
     autoPlayOnline.value = value;
 
     try {
-      await _box.write(
-        'autoplay_online',
-        value,
-      );
+      await _box.write('autoplay_online', value);
     } catch (_) {}
   }
 
-  Future<void> setAutoSaveOffline(
-    bool value,
-  ) async {
+  Future<void> setAutoSaveOffline(bool value) async {
     autoSaveOffline.value = value;
 
     try {
-      await _box.write(
-        'auto_save_offline',
-        value,
-      );
+      await _box.write('auto_save_offline', value);
     } catch (_) {}
   }
 }

@@ -40,18 +40,17 @@ class LibraryController extends GetxController {
   }
 
   Future<void> loadOnline() async {
-  onlineLoading.value = true;
+    onlineLoading.value = true;
 
-  try {
-    final musics = await _online.fetchOnlineMusics();
-
-    onlineMusics.assignAll(musics);
-  } catch (_) {
-    onlineMusics.clear();
-  } finally {
-    onlineLoading.value = false;
+    try {
+      final musics = await _online.fetchOnlineMusics();
+      onlineMusics.assignAll(musics);
+    } catch (_) {
+      onlineMusics.clear();
+    } finally {
+      onlineLoading.value = false;
+    }
   }
-}
 
   Future<void> loadDevice() async {
     deviceLoading.value = true;
@@ -97,7 +96,7 @@ class LibraryController extends GetxController {
     }).toList();
   }
 
-    static final RegExp _genreSplitter = RegExp(r'[,;/|]');
+  static final RegExp _genreSplitter = RegExp(r'[,;/|]');
 
   /// A music can contain more than one genre in a single value.
   static List<String> genresOf(MusicModel music) {
@@ -125,7 +124,7 @@ class LibraryController extends GetxController {
       return genresOf(music).any((item) => item.toLowerCase() == target);
     }).toList();
   }
-  
+
   List<MusicModel> filterByArtist(List<MusicModel> source, String artist) {
     final target = _normalizeArtistName(artist);
 
@@ -134,9 +133,9 @@ class LibraryController extends GetxController {
     }
 
     return source.where((music) {
-      return artistNamesOf(music).any(
-        (name) => _normalizeArtistName(name) == target,
-      );
+      return artistNamesOf(
+        music,
+      ).any((name) => _normalizeArtistName(name) == target);
     }).toList();
   }
 
@@ -160,8 +159,7 @@ class LibraryController extends GetxController {
         .split(_artistSplitter)
         .map((name) => name.trim())
         .where(
-          (name) =>
-              name.isNotEmpty && name.toLowerCase() != 'unknown artist',
+          (name) => name.isNotEmpty && name.toLowerCase() != 'unknown artist',
         )
         .toList();
 
@@ -227,68 +225,66 @@ class LibraryController extends GetxController {
   }
 
   List<MusicModel> get favoriteMusics {
-  final musicMap = {
-    for (final music in allMusics) music.id: music,
-  };
+    final musicMap = {for (final music in allMusics) music.id: music};
 
-  return favoriteIds
-      .map((id) => musicMap[id])
-      .whereType<MusicModel>()
-      .toList();
-}
-Future<void> reorderFavorites(int oldIndex, int newIndex) async {
-  try {
-    if (oldIndex < 0 ||
-        newIndex < 0 ||
-        oldIndex >= favoriteIds.length ||
-        newIndex >= favoriteIds.length) {
-      return;
-    }
-
-    final ids = favoriteIds.toList();
-    final musicId = ids.removeAt(oldIndex);
-
-    ids.insert(newIndex, musicId);
-
-    favoriteIds.assignAll(ids);
-
-    await _saveFavorites();
-  } catch (_) {}
-}
-Future<void> reorderPlaylist(
-  String playlistId,
-  int oldIndex,
-  int newIndex,
-) async {
-  try {
-    final playlistIndex = playlists.indexWhere(
-      (playlist) => playlist.id == playlistId,
-    );
-
-    if (playlistIndex == -1) return;
-
-    final playlist = playlists[playlistIndex];
-    final ids = playlist.musicIds.toList();
-
-    if (oldIndex < 0 ||
-        newIndex < 0 ||
-        oldIndex >= ids.length ||
-        newIndex >= ids.length) {
-      return;
-    }
-
-    final musicId = ids.removeAt(oldIndex);
-    ids.insert(newIndex, musicId);
-
-    playlists[playlistIndex] = playlist.copyWith(
-      musicIds: ids,
-    );
-
-    await _savePlaylists();
-  } catch (e) {
-    print('Playlist reorder error: $e');
+    return favoriteIds
+        .map((id) => musicMap[id])
+        .whereType<MusicModel>()
+        .toList();
   }
-}
+
+  Future<void> reorderFavorites(int oldIndex, int newIndex) async {
+    try {
+      if (oldIndex < 0 ||
+          newIndex < 0 ||
+          oldIndex >= favoriteIds.length ||
+          newIndex >= favoriteIds.length) {
+        return;
+      }
+
+      final ids = favoriteIds.toList();
+      final musicId = ids.removeAt(oldIndex);
+
+      ids.insert(newIndex, musicId);
+
+      favoriteIds.assignAll(ids);
+
+      await _saveFavorites();
+    } catch (_) {}
+  }
+
+  Future<void> reorderPlaylist(
+    String playlistId,
+    int oldIndex,
+    int newIndex,
+  ) async {
+    try {
+      final playlistIndex = playlists.indexWhere(
+        (playlist) => playlist.id == playlistId,
+      );
+
+      if (playlistIndex == -1) return;
+
+      final playlist = playlists[playlistIndex];
+      final ids = playlist.musicIds.toList();
+
+      if (oldIndex < 0 ||
+          newIndex < 0 ||
+          oldIndex >= ids.length ||
+          newIndex >= ids.length) {
+        return;
+      }
+
+      final musicId = ids.removeAt(oldIndex);
+      ids.insert(newIndex, musicId);
+
+      playlists[playlistIndex] = playlist.copyWith(musicIds: ids);
+
+      await _savePlaylists();
+    } catch (e) {
+      print('Playlist reorder error: $e');
+    }
+  }
 
   void _loadFavorites() {
     try {
@@ -369,21 +365,19 @@ Future<void> reorderPlaylist(
       }
     }
 
- final result = groups.entries
-    .where((entry) => entry.value.length >= 5)
-    .map((entry) {
-      final songs = entry.value;
+    final result = groups.entries.where((entry) => entry.value.length >= 5).map(
+      (entry) {
+        final songs = entry.value;
 
-      return ArtistGroup(
-        name: artistNames[entry.key]!,
-        musics: songs,
-        coverMusic: _findBestCoverMusic(songs),
-      );
-    }).toList();
+        return ArtistGroup(
+          name: artistNames[entry.key]!,
+          musics: songs,
+          coverMusic: _findBestCoverMusic(songs),
+        );
+      },
+    ).toList();
 
-    result.sort(
-      (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
-    );
+    result.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
 
     return result;
   }
