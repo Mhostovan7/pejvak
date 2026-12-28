@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -22,6 +23,32 @@ class LocalMusicService {
     } on MissingPluginException {
       debugPrint('Pejvak: MethodChannel not registered.');
       return false;
+    }
+  }
+
+  /// Returns artwork bytes for one MediaStore audio ID.
+  /// This is called lazily by Artwork widgets, not during the initial scan.
+  Future<Uint8List?> fetchDeviceArtwork(int localAudioId) async {
+    try {
+      final bytes = await _channel.invokeMethod<Uint8List>(
+        'getDeviceMusicArtwork',
+        {'audioId': localAudioId},
+      );
+
+      if (bytes == null || bytes.isEmpty) {
+        return null;
+      }
+
+      return bytes;
+    } on PlatformException catch (e) {
+      debugPrint('Pejvak artwork error ($localAudioId): ${e.message}');
+      return null;
+    } on MissingPluginException {
+      debugPrint('Pejvak: Artwork MethodChannel not registered.');
+      return null;
+    } catch (e) {
+      debugPrint('Pejvak artwork load failed ($localAudioId): $e');
+      return null;
     }
   }
 

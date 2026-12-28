@@ -178,56 +178,14 @@ class HomeController extends GetxController {
 
   /// All songs of a genre, shuffled, with the same artist kept apart.
   List<MusicModel> genreSongsShuffled(String genre) {
-    final songs = _library.filterByGenre(_library.onlineMusics, genre);
+    final songs = List<MusicModel>.from(
+      _library.filterByGenre(_library.onlineMusics, genre),
+    );
 
-    return _spreadByArtist(songs);
+    songs.shuffle();
+
+    return songs;
   }
-
-  List<MusicModel> _spreadByArtist(List<MusicModel> input) {
-    final buckets = <String, List<MusicModel>>{};
-
-    for (final music in input) {
-      final key = music.artist.trim().toLowerCase();
-
-      buckets.putIfAbsent(key, () => <MusicModel>[]).add(music);
-    }
-
-    for (final list in buckets.values) {
-      list.shuffle(_random);
-    }
-
-    final result = <MusicModel>[];
-    String? last;
-
-    while (result.length < input.length) {
-      final alive = buckets.entries.where((e) => e.value.isNotEmpty).toList();
-
-      var candidates = alive.where((e) => e.key != last).toList();
-
-      // Only one artist left -> repetition is unavoidable.
-      if (candidates.isEmpty) {
-        candidates = alive;
-      }
-
-      var maxLength = 0;
-
-      for (final entry in candidates) {
-        if (entry.value.length > maxLength) {
-          maxLength = entry.value.length;
-        }
-      }
-
-      final top = candidates.where((e) => e.value.length == maxLength).toList();
-
-      final pick = top[_random.nextInt(top.length)];
-
-      result.add(pick.value.removeLast());
-      last = pick.key;
-    }
-
-    return result;
-  }
-
   // ---------------------------------------------------------------------------
   // DISCOVER MORE
   // ---------------------------------------------------------------------------
@@ -285,12 +243,13 @@ class HomeController extends GetxController {
       return [];
     }
 
-    final fresh = pool
-        .where(
-          (m) => !_usedInCycle.contains(m.id) && !exclude.contains(m.id),
-        )
-        .toList()
-      ..shuffle(_random);
+    final fresh =
+        pool
+            .where(
+              (m) => !_usedInCycle.contains(m.id) && !exclude.contains(m.id),
+            )
+            .toList()
+          ..shuffle(_random);
 
     final picked = fresh.take(discoverBatchSize).toList();
 
@@ -304,10 +263,11 @@ class HomeController extends GetxController {
 
     final pickedIds = picked.map((m) => m.id).toSet();
 
-    final refill = pool
-        .where((m) => !pickedIds.contains(m.id) && !exclude.contains(m.id))
-        .toList()
-      ..shuffle(_random);
+    final refill =
+        pool
+            .where((m) => !pickedIds.contains(m.id) && !exclude.contains(m.id))
+            .toList()
+          ..shuffle(_random);
 
     final newRound = refill.take(discoverBatchSize - picked.length).toList();
 
@@ -401,7 +361,7 @@ class HomeController extends GetxController {
       _batchCreatedAt = DateTime.now();
       discoverBatch.assignAll(next);
 
-           if (canAppend) {
+      if (canAppend) {
         final added = await _player.appendToQueue(next);
 
         if (added) {

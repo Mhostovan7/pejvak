@@ -1,6 +1,7 @@
 
 import 'dart:convert';
 import 'dart:io';
+import 'package:flutter/services.dart';
 
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
@@ -15,11 +16,37 @@ class OnlineMusicService {
   static const String jsonFileName = 'musics.json';
 
   static const String _cacheDirectory = 'pejvak/catalog';
+  static const String bundledCatalogAsset =
+    'assets/data/musics.json';
 
   static const Duration _folderTimeout = Duration(seconds: 12);
   static const Duration _jsonTimeout = Duration(minutes: 2);
 
   static const int _maxAttempts = 2;
+
+  Future<List<MusicModel>> loadBundledMusics() async {
+  try {
+    debugPrint('Pejvak Online: Loading bundled catalog.');
+
+    final rawJson = await rootBundle.loadString(
+      bundledCatalogAsset,
+    );
+
+    final musics = _parseMusicJson(rawJson);
+
+    debugPrint(
+      'Pejvak Online: Loaded ${musics.length} songs from bundled catalog.',
+    );
+
+    return musics;
+  } catch (e) {
+    debugPrint(
+      'Pejvak Online: Bundled catalog loading failed: $e',
+    );
+
+    return [];
+  }
+}
 
   Future<File> _getCacheFile() async {
     final directory = await getApplicationSupportDirectory();

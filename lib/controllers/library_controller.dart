@@ -41,31 +41,39 @@ class LibraryController extends GetxController {
   }
 
 Future<void> loadOnline() async {
-  print('Pejvak: Starting online catalog loading.');
+  if (onlineLoading.value) return;
 
-  // First: load the saved catalog immediately.
-  if (onlineMusics.isEmpty) {
-    try {
-      final cachedMusics = await _online.loadCachedMusics();
+  onlineLoading.value = true;
 
-      if (cachedMusics.isNotEmpty) {
-        onlineMusics.assignAll(cachedMusics);
+  try {
+    // اولویت اول: آخرین نسخه موفق ذخیره‌شده روی دستگاه
+    var musics = await _online.loadCachedMusics();
 
-        print(
-          'Pejvak: ${cachedMusics.length} cached songs displayed.',
-        );
-      } else {
-        print('Pejvak: Local catalog is empty.');
-      }
-    } catch (e) {
-      print('Pejvak: Cache loading error: $e');
+    if (musics.isNotEmpty) {
+      print(
+        'Pejvak: Loading ${musics.length} songs from local cache.',
+      );
+    } else {
+      // اولویت دوم: کاتالوگ همراه برنامه
+      print(
+        'Pejvak: Local cache unavailable. Using bundled catalog.',
+      );
+
+      musics = await _online.loadBundledMusics();
     }
+
+    // نمایش فوری اطلاعات موجود
+    if (musics.isNotEmpty) {
+      onlineMusics.assignAll(musics);
+    }
+  } catch (e) {
+    print('Pejvak: Initial catalog loading failed: $e');
+  } finally {
+    onlineLoading.value = false;
   }
 
-  // Second: start online refresh.
-  print('Pejvak: Starting Uupload refresh.');
-
-  await _startOnlineRefresh();
+  // دریافت نسخه جدید بدون منتظر نگه‌داشتن صفحه
+  _startOnlineRefresh();
 }
 
 Future<void> _startOnlineRefresh() {
@@ -108,6 +116,8 @@ Future<void> _refreshOnlineCatalog() async {
     print('Pejvak: Online refresh finished.');
   }
 }
+
+
 
 
   Future<void> loadDevice() async {
