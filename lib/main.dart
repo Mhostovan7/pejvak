@@ -11,6 +11,7 @@ import 'controllers/settings_controller.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  //! جاش عوض میشه
   try {
     await GetStorage.init();
   } catch (_) {}

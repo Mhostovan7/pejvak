@@ -43,6 +43,8 @@ dependencies:
   audio_session: ^0.2.4
   path_provider: 2.1.5
   cached_network_image: ^3.4.1
+  tapsell_mediation: ^1.4.0
+  tapsell_mediation_legacy: ^1.4.0
 
 dev_dependencies:
   flutter_test:

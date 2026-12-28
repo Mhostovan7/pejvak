@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:music/controllers/home_controller.dart';
 import 'package:music/models/music_sort.dart';
+import 'package:music/services/ad.dart';
 import 'package:music/services/cache_service.dart';
 
 import '../../app/routes/app_pages.dart';
@@ -421,7 +422,8 @@ class _HomeTab extends StatelessWidget {
                         player: player,
                       ),
                     ),
-
+                    //!! یک جایگاه تبلیغاتی
+                    AdBox(),
                     // ---------------- CURATED PLAYLISTS ----------------
                     if (curated.isNotEmpty) ...[
                       const _SectionHeader(
@@ -485,6 +487,9 @@ class _HomeTab extends StatelessWidget {
                       const SizedBox(height: 30),
                     ],
 
+                    //!! یک جایگاه تبلیغاتی
+                    AdBox(),
+
                     // ---------------- DISCOVER MORE ----------------
                     if (discover.isNotEmpty) ...[
                       _SectionHeader(
@@ -511,26 +516,21 @@ class _HomeTab extends StatelessWidget {
                       const SizedBox(height: 30),
                     ],
 
-                    // ---------------- OFFLINE LIBRARY ----------------
-                    if (offline.isNotEmpty) ...[
+
+                    // ---------------- LIKED SONGS ----------------
+                    if (favorites.isNotEmpty) ...[
                       _SectionHeader(
-                        title: 'موسیقی آفلاین',
-                        subtitle: '${offline.length} آهنگ روی این دستگاه',
-                        actionText: 'نمایش همه',
-                        onAction: () {
-                          Get.to(
-                            () => _MusicCollectionPage(
-                              title: 'موسیقی آفلاین',
-                              songs: offline,
-                              player: player,
-                              offlineMode: true,
-                              sortKey: 'offline',
-                            ),
-                          );
-                        },
+                        title: 'آهنگ‌های پسندیده',
+                        subtitle: '${favorites.length} آهنگ ذخیره‌شده',
+                        actionText: 'کتابخانه',
+                        onAction: onOpenLibrary,
                       ),
                       const SizedBox(height: 14),
-                      _OfflineRail(songs: offline, player: player),
+                      _SquareRail(
+                        songs: favorites.take(8).toList(),
+                        queue: favorites,
+                        player: player,
+                      ),
                       const SizedBox(height: 30),
                     ],
 
@@ -567,21 +567,27 @@ class _HomeTab extends StatelessWidget {
                       ),
                       const SizedBox(height: 30),
                     ],
-
-                    // ---------------- LIKED SONGS ----------------
-                    if (favorites.isNotEmpty) ...[
+                    
+                    // ---------------- OFFLINE LIBRARY ----------------
+                    if (offline.isNotEmpty) ...[
                       _SectionHeader(
-                        title: 'آهنگ‌های پسندیده',
-                        subtitle: '${favorites.length} آهنگ ذخیره‌شده',
-                        actionText: 'کتابخانه',
-                        onAction: onOpenLibrary,
+                        title: 'موسیقی آفلاین',
+                        subtitle: '${offline.length} آهنگ روی این دستگاه',
+                        actionText: 'نمایش همه',
+                        onAction: () {
+                          Get.to(
+                            () => _MusicCollectionPage(
+                              title: 'موسیقی آفلاین',
+                              songs: offline,
+                              player: player,
+                              offlineMode: true,
+                              sortKey: 'offline',
+                            ),
+                          );
+                        },
                       ),
                       const SizedBox(height: 14),
-                      _SquareRail(
-                        songs: favorites.take(8).toList(),
-                        queue: favorites,
-                        player: player,
-                      ),
+                      _OfflineRail(songs: offline, player: player),
                       const SizedBox(height: 30),
                     ],
 
@@ -2581,7 +2587,7 @@ class _SearchTabState extends State<_SearchTab> {
 
             const SizedBox(height: 30),
           ],
-
+          AdBox(),
           const _SectionHeader(
             title: 'تازه‌اضافه‌شده‌ها',
             subtitle: 'آهنگ‌های تازه کاتالوگ',
@@ -2972,7 +2978,7 @@ class _LibraryTabState extends State<_LibraryTab> {
                       );
                     },
                   ),
-
+                  AdBox(),
                   const SizedBox(height: 10),
 
                   _libraryTile(
@@ -3005,7 +3011,6 @@ class _LibraryTabState extends State<_LibraryTab> {
                     colors: const [Color(0xFFB65E24), Color(0xFFE5914F)],
                     onTap: _openPlaylists,
                   ),
-
                   const SizedBox(height: 10),
 
                   _libraryTile(

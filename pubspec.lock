@@ -477,6 +477,22 @@ packages:
       url: "https://mirrors.tuna.tsinghua.edu.cn/dart-pub/"
     source: hosted
     version: "3.4.0"
+  tapsell_mediation:
+    dependency: "direct main"
+    description:
+      name: tapsell_mediation
+      sha256: fb79b6dfed7efe1ab55144b4eacd6723c054b3c04ba749b2cf2f159bdf96c886
+      url: "https://mirrors.tuna.tsinghua.edu.cn/dart-pub/"
+    source: hosted
+    version: "1.4.0"
+  tapsell_mediation_legacy:
+    dependency: "direct main"
+    description:
+      name: tapsell_mediation_legacy
+      sha256: "403280e7f570f8935674767f96898bb4b7a9b3da1a16735ab1341ce7a9fbea8b"
+      url: "https://mirrors.tuna.tsinghua.edu.cn/dart-pub/"
+    source: hosted
+    version: "1.4.0"
   term_glyph:
     dependency: transitive
     description:
