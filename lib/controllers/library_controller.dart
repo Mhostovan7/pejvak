@@ -16,6 +16,7 @@ class LibraryController extends GetxController {
 
   final onlineLoading = false.obs;
   final deviceLoading = false.obs;
+  Future<void>? _onlineRefreshFuture;
 
   final searchText = ''.obs;
 
@@ -39,18 +40,75 @@ class LibraryController extends GetxController {
     await Future.wait([loadOnline(), loadDevice()]);
   }
 
-  Future<void> loadOnline() async {
-    onlineLoading.value = true;
+Future<void> loadOnline() async {
+  print('Pejvak: Starting online catalog loading.');
 
+  // First: load the saved catalog immediately.
+  if (onlineMusics.isEmpty) {
     try {
-      final musics = await _online.fetchOnlineMusics();
-      onlineMusics.assignAll(musics);
-    } catch (_) {
-      onlineMusics.clear();
-    } finally {
-      onlineLoading.value = false;
+      final cachedMusics = await _online.loadCachedMusics();
+
+      if (cachedMusics.isNotEmpty) {
+        onlineMusics.assignAll(cachedMusics);
+
+        print(
+          'Pejvak: ${cachedMusics.length} cached songs displayed.',
+        );
+      } else {
+        print('Pejvak: Local catalog is empty.');
+      }
+    } catch (e) {
+      print('Pejvak: Cache loading error: $e');
     }
   }
+
+  // Second: start online refresh.
+  print('Pejvak: Starting Uupload refresh.');
+
+  await _startOnlineRefresh();
+}
+
+Future<void> _startOnlineRefresh() {
+  // Avoid simultaneous refresh requests.
+  if (_onlineRefreshFuture != null) {
+    print('Pejvak: Refresh already in progress.');
+    return _onlineRefreshFuture!;
+  }
+
+  final future = _refreshOnlineCatalog();
+
+  _onlineRefreshFuture = future;
+
+  return future;
+}
+
+Future<void> _refreshOnlineCatalog() async {
+  if (onlineMusics.isEmpty) {
+    onlineLoading.value = true;
+  }
+
+  try {
+    print('Pejvak: Calling Uupload catalog service.');
+
+    final musics = await _online.refreshOnlineMusics();
+
+    if (musics.isNotEmpty) {
+      onlineMusics.assignAll(musics);
+
+      print(
+        'Pejvak: Online catalog updated: ${musics.length} songs.',
+      );
+    }
+  } catch (e) {
+    print('Pejvak: Online refresh failed: $e');
+  } finally {
+    onlineLoading.value = false;
+    _onlineRefreshFuture = null;
+
+    print('Pejvak: Online refresh finished.');
+  }
+}
+
 
   Future<void> loadDevice() async {
     deviceLoading.value = true;

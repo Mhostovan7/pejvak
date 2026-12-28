@@ -1,9 +1,7 @@
+
 import 'dart:typed_data';
 
-enum MusicSourceType {
-  online,
-  device,
-}
+enum MusicSourceType { online, device }
 
 class MusicModel {
   final String id;
@@ -18,37 +16,28 @@ class MusicModel {
   final Uint8List? artworkBytes;
 
   /// Original source of the music.
-  ///
-  /// For online music this remains the remote URL even if the song
-  /// has later been cached locally.
   final String source;
 
   final int? durationMs;
 
   final String? genre;
-
   final int? releaseYear;
-
-  /// Songwriter / lyricist if available.
   final String? lyricist;
 
-  /// Date this music was added to our online catalog.
-  ///
-  /// This is different from releaseYear.
+  /// Date this music was added to the online catalog.
   final DateTime? addedAt;
 
-  /// If true, this track can be shown as the main featured track on Home.
+  /// Date this audio file was added to the device.
+  final DateTime? fileAddedAt;
+
   final bool featured;
 
-  /// Simple playlist/category names assigned from JSON.
-  ///
-  /// Example:
-  /// ["nowruz", "workout", "chill"]
   final List<String> playlists;
 
   final MusicSourceType sourceType;
 
   final int? localAudioId;
+  final String? folderPath;
 
   const MusicModel({
     required this.id,
@@ -63,98 +52,65 @@ class MusicModel {
     this.releaseYear,
     this.lyricist,
     this.addedAt,
+    this.fileAddedAt,
     this.featured = false,
     this.playlists = const [],
     this.sourceType = MusicSourceType.online,
     this.localAudioId,
+    this.folderPath,
   });
 
-  factory MusicModel.fromJson(
-    Map<String, dynamic> json,
-  ) {
+  factory MusicModel.fromJson(Map<String, dynamic> json) {
     final source = _readString(
-      json['audioUrl'] ??
-          json['source'] ??
-          json['url'],
+      json['audioUrl'] ?? json['source'] ?? json['url'],
     );
 
-    final explicitId = _readString(
-      json['id'],
-    );
-
-    final rawTitle = _readString(
-      json['title'],
-    );
-
-    final rawArtist = _readString(
-      json['artist'],
-    );
+    final explicitId = _readString(json['id']);
+    final rawTitle = _readString(json['title']);
+    final rawArtist = _readString(json['artist']);
 
     return MusicModel(
-      id: explicitId.isNotEmpty
-          ? explicitId
-          : _createId(source),
+      id: explicitId.isNotEmpty ? explicitId : _createId(source),
 
-      title: rawTitle.isNotEmpty
-          ? rawTitle
-          : _titleFromUrl(source),
+      title: rawTitle.isNotEmpty ? rawTitle : _titleFromUrl(source),
 
-      artist: rawArtist.isNotEmpty
-          ? rawArtist
-          : 'Unknown artist',
+      artist: rawArtist.isNotEmpty ? rawArtist : 'Unknown artist',
 
-      album: _nullableString(
-        json['album'],
-      ),
+      album: _nullableString(json['album']),
 
-      coverUrl: _nullableString(
-        json['coverUrl'] ??
-            json['cover'],
-      ),
+      coverUrl: _nullableString(json['coverUrl'] ?? json['cover']),
 
       source: source,
 
-      durationMs: _readDuration(
-        json,
-      ),
+      durationMs: _readDuration(json),
 
-      genre: _nullableString(
-        json['genre'],
-      ),
+      genre: _nullableString(json['genre']),
 
-      releaseYear: _readInt(
-        json['releaseYear'] ??
-            json['year'],
-      ),
+      releaseYear: _readInt(json['releaseYear'] ?? json['year']),
 
       lyricist: _nullableString(
-        json['lyricist'] ??
-            json['songwriter'] ??
-            json['writer'],
+        json['lyricist'] ?? json['songwriter'] ?? json['writer'],
       ),
 
       addedAt: _readDate(
-        json['addedAt'] ??
-            json['createdAt'] ??
-            json['uploadedAt'],
+        json['addedAt'] ?? json['createdAt'] ?? json['uploadedAt'],
       ),
 
-      featured: _readBool(
-        json['featured'],
+      fileAddedAt: _readEpochDate(
+        json['fileAddedAt'] ?? json['dateAdded'],
       ),
+
+      featured: _readBool(json['featured']),
 
       playlists: _readStringList(
-        json['playlists'] ??
-            json['playlist'],
+        json['playlists'] ?? json['playlist'],
       ),
 
-      sourceType: _readSourceType(
-        json['sourceType'],
-      ),
+      sourceType: _readSourceType(json['sourceType']),
 
-      localAudioId: _readInt(
-        json['localAudioId'],
-      ),
+      localAudioId: _readInt(json['localAudioId']),
+
+      folderPath: _nullableString(json['folderPath']),
     );
   }
 
@@ -171,10 +127,12 @@ class MusicModel {
     int? releaseYear,
     String? lyricist,
     DateTime? addedAt,
+    DateTime? fileAddedAt,
     bool? featured,
     List<String>? playlists,
     MusicSourceType? sourceType,
     int? localAudioId,
+    String? folderPath,
 
     bool clearAlbum = false,
     bool clearCoverUrl = false,
@@ -183,7 +141,9 @@ class MusicModel {
     bool clearReleaseYear = false,
     bool clearLyricist = false,
     bool clearAddedAt = false,
+    bool clearFileAddedAt = false,
     bool clearLocalAudioId = false,
+    bool clearFolderPath = false,
   }) {
     return MusicModel(
       id: id ?? this.id,
@@ -192,13 +152,9 @@ class MusicModel {
 
       artist: artist ?? this.artist,
 
-      album: clearAlbum
-          ? null
-          : album ?? this.album,
+      album: clearAlbum ? null : album ?? this.album,
 
-      coverUrl: clearCoverUrl
-          ? null
-          : coverUrl ?? this.coverUrl,
+      coverUrl: clearCoverUrl ? null : coverUrl ?? this.coverUrl,
 
       artworkBytes: clearArtwork
           ? null
@@ -206,44 +162,38 @@ class MusicModel {
 
       source: source ?? this.source,
 
-      durationMs:
-          durationMs ?? this.durationMs,
+      durationMs: durationMs ?? this.durationMs,
 
-      genre: clearGenre
-          ? null
-          : genre ?? this.genre,
+      genre: clearGenre ? null : genre ?? this.genre,
 
       releaseYear: clearReleaseYear
           ? null
           : releaseYear ?? this.releaseYear,
 
-      lyricist: clearLyricist
+      lyricist: clearLyricist ? null : lyricist ?? this.lyricist,
+
+      addedAt: clearAddedAt ? null : addedAt ?? this.addedAt,
+
+      fileAddedAt: clearFileAddedAt
           ? null
-          : lyricist ?? this.lyricist,
+          : fileAddedAt ?? this.fileAddedAt,
 
-      addedAt: clearAddedAt
-          ? null
-          : addedAt ?? this.addedAt,
+      featured: featured ?? this.featured,
 
-      featured:
-          featured ?? this.featured,
+      playlists: playlists ?? this.playlists,
 
-      playlists:
-          playlists ?? this.playlists,
-
-      sourceType:
-          sourceType ?? this.sourceType,
+      sourceType: sourceType ?? this.sourceType,
 
       localAudioId: clearLocalAudioId
           ? null
           : localAudioId ?? this.localAudioId,
+
+      folderPath: clearFolderPath
+          ? null
+          : folderPath ?? this.folderPath,
     );
   }
 
-  /// Used later by Offline Gallery / cache database.
-  ///
-  /// Artwork bytes are intentionally not stored here because large images
-  /// should not be placed inside GetStorage.
   Map<String, dynamic> toJson() {
     return {
       'id': id,
@@ -257,250 +207,182 @@ class MusicModel {
       'releaseYear': releaseYear,
       'lyricist': lyricist,
       'addedAt': addedAt?.toIso8601String(),
+      'fileAddedAt': fileAddedAt?.toIso8601String(),
       'featured': featured,
       'playlists': playlists,
       'sourceType': sourceType.name,
       'localAudioId': localAudioId,
+      'folderPath': folderPath,
     };
   }
 
-  bool get isOnline {
-    return sourceType ==
-        MusicSourceType.online;
-  }
+  bool get isOnline => sourceType == MusicSourceType.online;
 
-  bool get isDevice {
-    return sourceType ==
-        MusicSourceType.device;
-  }
+  bool get isDevice => sourceType == MusicSourceType.device;
 
   bool get hasArtwork {
-    return (coverUrl != null &&
-            coverUrl!.trim().isNotEmpty) ||
-        (artworkBytes != null &&
-            artworkBytes!.isNotEmpty);
+    return (coverUrl != null && coverUrl!.trim().isNotEmpty) ||
+        (artworkBytes != null && artworkBytes!.isNotEmpty);
   }
 
-  bool get hasAlbum {
-    return album != null &&
-        album!.trim().isNotEmpty;
-  }
+  bool get hasAlbum => album != null && album!.trim().isNotEmpty;
 
-  bool get hasGenre {
-    return genre != null &&
-        genre!.trim().isNotEmpty;
-  }
+  bool get hasGenre => genre != null && genre!.trim().isNotEmpty;
 
-  bool get hasLyricist {
-    return lyricist != null &&
-        lyricist!.trim().isNotEmpty;
-  }
+  bool get hasLyricist => lyricist != null && lyricist!.trim().isNotEmpty;
 
-  bool get hasPlaylists {
-    return playlists.isNotEmpty;
-  }
+  bool get hasPlaylists => playlists.isNotEmpty;
 
   Duration? get duration {
-    if (durationMs == null ||
-        durationMs! <= 0) {
+    if (durationMs == null || durationMs! <= 0) {
       return null;
     }
 
-    return Duration(
-      milliseconds: durationMs!,
-    );
+    return Duration(milliseconds: durationMs!);
   }
 
-  bool isInPlaylist(
-    String playlist,
-  ) {
-    final target = playlist
-        .trim()
-        .toLowerCase();
+  bool isInPlaylist(String playlist) {
+    final target = playlist.trim().toLowerCase();
 
     return playlists.any(
-      (item) =>
-          item.trim().toLowerCase() ==
-          target,
+      (item) => item.trim().toLowerCase() == target,
     );
   }
 
-  static int? _readDuration(
-    Map<String, dynamic> json,
-  ) {
-    final durationMs = _readInt(
-      json['durationMs'],
-    );
+  static int? _readDuration(Map<String, dynamic> json) {
+    final durationMs = _readInt(json['durationMs']);
 
-    if (durationMs != null &&
-        durationMs > 0) {
+    if (durationMs != null && durationMs > 0) {
       return durationMs;
     }
 
-    final seconds = _readInt(
-      json['duration'],
-    );
+    final seconds = _readInt(json['duration']);
 
-    if (seconds != null &&
-        seconds > 0) {
+    if (seconds != null && seconds > 0) {
       return seconds * 1000;
     }
 
     return null;
   }
 
-  static String _readString(
-    dynamic value,
-  ) {
-    if (value == null) {
-      return '';
-    }
+  static String _readString(dynamic value) {
+    if (value == null) return '';
 
-    return value
-        .toString()
-        .trim();
+    return value.toString().trim();
   }
 
-  static String? _nullableString(
-    dynamic value,
-  ) {
-    final result = _readString(
-      value,
-    );
+  static String? _nullableString(dynamic value) {
+    final result = _readString(value);
 
-    if (result.isEmpty) {
-      return null;
-    }
-
-    return result;
+    return result.isEmpty ? null : result;
   }
 
-  static int? _readInt(
-    dynamic value,
-  ) {
-    if (value == null) {
-      return null;
-    }
+  static int? _readInt(dynamic value) {
+    if (value == null) return null;
 
-    if (value is int) {
-      return value;
-    }
+    if (value is int) return value;
 
-    if (value is num) {
-      return value.toInt();
-    }
+    if (value is num) return value.toInt();
 
-    return int.tryParse(
-      value
-          .toString()
-          .trim(),
-    );
+    return int.tryParse(value.toString().trim());
   }
 
-  static bool _readBool(
-    dynamic value,
-  ) {
-    if (value is bool) {
-      return value;
-    }
+  static bool _readBool(dynamic value) {
+    if (value is bool) return value;
 
-    if (value is num) {
-      return value != 0;
-    }
+    if (value is num) return value != 0;
 
-    final text = value
-        ?.toString()
-        .trim()
-        .toLowerCase();
+    final text = value?.toString().trim().toLowerCase();
 
-    return text == 'true' ||
-        text == '1' ||
-        text == 'yes';
+    return text == 'true' || text == '1' || text == 'yes';
   }
 
-  static List<String> _readStringList(
-    dynamic value,
-  ) {
-    if (value == null) {
-      return const [];
-    }
+  static List<String> _readStringList(dynamic value) {
+    if (value == null) return const [];
 
     if (value is List) {
       final result = <String>[];
 
       for (final item in value) {
-        final text = _readString(
-          item,
-        );
+        final text = _readString(item);
 
-        if (text.isEmpty) {
-          continue;
-        }
+        if (text.isEmpty) continue;
 
         final exists = result.any(
-          (current) =>
-              current.toLowerCase() ==
-              text.toLowerCase(),
+          (current) => current.toLowerCase() == text.toLowerCase(),
         );
 
-        if (!exists) {
-          result.add(text);
-        }
+        if (!exists) result.add(text);
       }
 
       return result;
     }
 
-    final text = _readString(
-      value,
-    );
+    final text = _readString(value);
 
-    if (text.isEmpty) {
-      return const [];
-    }
+    if (text.isEmpty) return const [];
 
     return text
         .split(',')
-        .map(
-          (item) => item.trim(),
-        )
-        .where(
-          (item) => item.isNotEmpty,
-        )
+        .map((item) => item.trim())
+        .where((item) => item.isNotEmpty)
         .toList();
   }
 
-  static DateTime? _readDate(
-    dynamic value,
-  ) {
-    if (value == null) {
-      return null;
-    }
+  static DateTime? _readDate(dynamic value) {
+    if (value == null) return null;
 
-    if (value is DateTime) {
-      return value;
-    }
+    if (value is DateTime) return value;
 
-    final text = value
-        .toString()
-        .trim();
+    final text = value.toString().trim();
 
-    if (text.isEmpty) {
-      return null;
-    }
+    if (text.isEmpty) return null;
 
-    return DateTime.tryParse(
-      text,
-    );
+    return DateTime.tryParse(text);
   }
 
-  static MusicSourceType _readSourceType(
-    dynamic value,
-  ) {
-    final text = value
-        ?.toString()
-        .trim()
-        .toLowerCase();
+  /// Reads MediaStore DATE_ADDED (seconds) or DATE_MODIFIED-style
+  /// millisecond timestamps, as well as ISO date strings.
+  static DateTime? _readEpochDate(dynamic value) {
+    if (value == null) return null;
+
+    if (value is DateTime) return value;
+
+    if (value is num) {
+      final timestamp = value.toInt();
+
+      if (timestamp <= 0) return null;
+
+      final milliseconds = timestamp < 100000000000
+          ? timestamp * 1000
+          : timestamp;
+
+      return DateTime.fromMillisecondsSinceEpoch(milliseconds);
+    }
+
+    final text = value.toString().trim();
+
+    if (text.isEmpty) return null;
+
+    final parsedDate = DateTime.tryParse(text);
+
+    if (parsedDate != null) return parsedDate;
+
+    final timestamp = int.tryParse(text);
+
+    if (timestamp == null || timestamp <= 0) {
+      return null;
+    }
+
+    final milliseconds = timestamp < 100000000000
+        ? timestamp * 1000
+        : timestamp;
+
+    return DateTime.fromMillisecondsSinceEpoch(milliseconds);
+  }
+
+  static MusicSourceType _readSourceType(dynamic value) {
+    final text = value?.toString().trim().toLowerCase();
 
     if (text == 'device') {
       return MusicSourceType.device;
@@ -509,66 +391,42 @@ class MusicModel {
     return MusicSourceType.online;
   }
 
-  static String _titleFromUrl(
-    String url,
-  ) {
-    if (url.trim().isEmpty) {
-      return 'Unknown track';
-    }
+  static String _titleFromUrl(String url) {
+    if (url.trim().isEmpty) return 'Unknown track';
 
     try {
-      final uri = Uri.parse(
-        url,
-      );
+      final uri = Uri.parse(url);
 
       if (uri.pathSegments.isEmpty) {
         return 'Unknown track';
       }
 
-      var fileName =
-          Uri.decodeComponent(
-        uri.pathSegments.last,
-      );
+      var fileName = Uri.decodeComponent(uri.pathSegments.last);
 
-      final dot =
-          fileName.lastIndexOf('.');
+      final dot = fileName.lastIndexOf('.');
 
       if (dot > 0) {
-        fileName =
-            fileName.substring(
-          0,
-          dot,
-        );
+        fileName = fileName.substring(0, dot);
       }
 
       fileName = fileName
           .replaceAll('_', ' ')
           .replaceAll('-', ' ')
-          .replaceAll(
-            RegExp(r'\s+'),
-            ' ',
-          )
+          .replaceAll(RegExp(r'\s+'), ' ')
           .trim();
 
-      return fileName.isEmpty
-          ? 'Unknown track'
-          : fileName;
+      return fileName.isEmpty ? 'Unknown track' : fileName;
     } catch (_) {
       return 'Unknown track';
     }
   }
 
-  static String _createId(
-    String input,
-  ) {
+  static String _createId(String input) {
     var hash = 0x811C9DC5;
 
     for (final byte in input.codeUnits) {
       hash ^= byte;
-
-      hash =
-          (hash * 0x01000193) &
-              0xFFFFFFFF;
+      hash = (hash * 0x01000193) & 0xFFFFFFFF;
     }
 
     return 'online_${hash.toRadixString(16)}';

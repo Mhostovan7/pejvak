@@ -10,8 +10,6 @@ enum MusicSortType {
   titleZA,
   artistAZ,
   artistZA,
-  fileSizeLargest,
-  fileSizeSmallest,
 }
 
 extension MusicSortTypeExtension on MusicSortType {
@@ -37,17 +35,14 @@ extension MusicSortTypeExtension on MusicSortType {
 
       case MusicSortType.artistZA:
         return 'خواننده (ی تا الف)';
-
-      case MusicSortType.fileSizeLargest:
-        return 'حجم فایل (بیشترین)';
-
-      case MusicSortType.fileSizeSmallest:
-        return 'حجم فایل (کمترین)';
     }
   }
 }
 
 class MusicSorter {
+  static const String _persianAlphabet =
+      'ابپتثجچحخدذرزژسشصضطظعغفقکگلمنوهی';
+
   static List<MusicModel> sort({
     required List<MusicModel> songs,
     required MusicSortType type,
@@ -55,6 +50,8 @@ class MusicSorter {
   }) {
     final result = List<MusicModel>.from(songs);
 
+    // ترتیب دستی یعنی حفظ ترتیب ورودی؛
+    // جابه‌جایی آهنگ‌های پلی‌لیست توسط منطق خود پلی‌لیست انجام می‌شود.
     if (type == MusicSortType.manual) {
       return result;
     }
@@ -63,53 +60,164 @@ class MusicSorter {
       for (final item in cachedItems) item.musicId: item,
     };
 
-    int compareText(String? a, String? b) {
-      return (a ?? '').toLowerCase().compareTo(
-            (b ?? '').toLowerCase(),
-          );
+    DateTime? dateOf(MusicModel music) {
+      // برای آهنگ دانلودشده داخل برنامه، تاریخ CacheService معتبر است.
+      final cachedDate = cacheMap[music.id]?.cachedAt;
+
+      if (cachedDate != null) {
+        return cachedDate;
+      }
+
+      // برای آهنگ‌های موجود در حافظه گوشی، تاریخ MediaStore استفاده می‌شود.
+      return music.fileAddedAt;
     }
 
-    result.sort((a, b) {
+    int compareDates(
+      DateTime? a,
+      DateTime? b, {
+      required bool newestFirst,
+    }) {
+      // موارد فاقد تاریخ در انتهای لیست قرار می‌گیرند.
+      if (a == null && b == null) return 0;
+      if (a == null) return 1;
+      if (b == null) return -1;
+
+      final comparison = a.compareTo(b);
+
+      return newestFirst ? -comparison : comparison;
+    }
+
+    String normalizeText(String? value) {
+      return (value ?? '')
+          .toLowerCase()
+          .replaceAll('ي', 'ی')
+          .replaceAll('ى', 'ی')
+          .replaceAll('ك', 'ک')
+          .replaceAll('أ', 'ا')
+          .replaceAll('إ', 'ا')
+          .replaceAll('آ', 'ا')
+          .replaceAll('ؤ', 'و')
+          .replaceAll('ئ', 'ی')
+          .replaceAll('ة', 'ه')
+          .replaceAll('ۀ', 'ه')
+          .replaceAll('\u0640', '')
+          .replaceAll(RegExp(r'[\u064B-\u065F\u0670]'), '')
+          .replaceAll('\u200c', ' ')
+          .replaceAll(RegExp(r'\s+'), ' ')
+          .trim();
+    }
+
+    int characterWeight(int rune) {
+      final character = String.fromCharCode(rune);
+
+      final persianIndex = _persianAlphabet.indexOf(character);
+
+      if (persianIndex >= 0) {
+        return 100 + persianIndex;
+      }
+
+      // فاصله
+      if (rune == 32) return 0;
+
+      // حروف انگلیسی
+      if (rune >= 97 && rune <= 122) {
+        return 1000 + rune - 97;
+      }
+
+      // اعداد انگلیسی
+      if (rune >= 48 && rune <= 57) {
+        return 2000 + rune - 48;
+      }
+
+      // اعداد فارسی
+      if (rune >= 0x06F0 && rune <= 0x06F9) {
+        return 2000 + rune - 0x06F0;
+      }
+
+      // اعداد عربی
+      if (rune >= 0x0660 && rune <= 0x0669) {
+        return 2000 + rune - 0x0660;
+      }
+
+      return 3000 + rune;
+    }
+
+    int compareText(String? a, String? b) {
+      final left = normalizeText(a).runes.toList();
+      final right = normalizeText(b).runes.toList();
+
+      final minLength = left.length < right.length
+          ? left.length
+          : right.length;
+
+      for (var i = 0; i < minLength; i++) {
+        final comparison = characterWeight(left[i])
+            .compareTo(characterWeight(right[i]));
+
+        if (comparison != 0) {
+          return comparison;
+        }
+      }
+
+      return left.length.compareTo(right.length);
+    }
+
+    // مرتب‌سازی پایدار: مواردی که مقدار یکسان دارند ترتیب قبلی‌شان را حفظ می‌کنند.
+    final indexedSongs = result.asMap().entries.toList();
+
+    indexedSongs.sort((left, right) {
+      final a = left.value;
+      final b = right.value;
+
+      int comparison;
+
       switch (type) {
         case MusicSortType.manual:
-          return 0;
+          comparison = 0;
+          break;
 
         case MusicSortType.downloadNewest:
-          final dateA = cacheMap[a.id]?.cachedAt;
-          final dateB = cacheMap[b.id]?.cachedAt;
-
-          return (dateB ?? DateTime(2000))
-              .compareTo(dateA ?? DateTime(2000));
+          comparison = compareDates(
+            dateOf(a),
+            dateOf(b),
+            newestFirst: true,
+          );
+          break;
 
         case MusicSortType.downloadOldest:
-          final dateA = cacheMap[a.id]?.cachedAt;
-          final dateB = cacheMap[b.id]?.cachedAt;
-
-          return (dateA ?? DateTime(2000))
-              .compareTo(dateB ?? DateTime(2000));
+          comparison = compareDates(
+            dateOf(a),
+            dateOf(b),
+            newestFirst: false,
+          );
+          break;
 
         case MusicSortType.titleAZ:
-          return compareText(a.title, b.title);
+          comparison = compareText(a.title, b.title);
+          break;
 
         case MusicSortType.titleZA:
-          return compareText(b.title, a.title);
+          comparison = compareText(b.title, a.title);
+          break;
 
         case MusicSortType.artistAZ:
-          return compareText(a.artist, b.artist);
+          comparison = compareText(a.artist, b.artist);
+          break;
 
         case MusicSortType.artistZA:
-          return compareText(b.artist, a.artist);
-
-        case MusicSortType.fileSizeLargest:
-          return (cacheMap[b.id]?.fileSize ?? 0)
-              .compareTo(cacheMap[a.id]?.fileSize ?? 0);
-
-        case MusicSortType.fileSizeSmallest:
-          return (cacheMap[a.id]?.fileSize ?? 0)
-              .compareTo(cacheMap[b.id]?.fileSize ?? 0);
+          comparison = compareText(b.artist, a.artist);
+          break;
       }
+
+      if (comparison != 0) {
+        return comparison;
+      }
+
+      return left.key.compareTo(right.key);
     });
 
-    return result;
+    return indexedSongs
+        .map((entry) => entry.value)
+        .toList();
   }
 }

@@ -413,7 +413,6 @@ class _HomeTab extends StatelessWidget {
                       const SizedBox(height: 30),
                     ],
 
-                    
                     // ---------------- CURATED PLAYLISTS ----------------
                     if (curated.isNotEmpty) ...[
                       const _SectionHeader(
@@ -465,7 +464,6 @@ class _HomeTab extends StatelessWidget {
                       ),
                       const SizedBox(height: 30),
                     ],
-
 
                     // ---------------- RECENTLY PLAYED ----------------
                     if (recent.isNotEmpty) ...[
@@ -577,7 +575,6 @@ class _HomeTab extends StatelessWidget {
                       ),
                       const SizedBox(height: 30),
                     ],
-
 
                     if (library.onlineLoading.value)
                       const Padding(
@@ -891,8 +888,9 @@ class _FeaturedMusicCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 11,
-                          color:
-                              scheme.onPrimaryContainer.withValues(alpha: .62),
+                          color: scheme.onPrimaryContainer.withValues(
+                            alpha: .62,
+                          ),
                         ),
                       ),
                     ],
@@ -1006,9 +1004,7 @@ class _FeaturedMusicCard extends StatelessWidget {
             child: Icon(
               icon,
               size: 20,
-              color: selected
-                  ? scheme.error
-                  : scheme.onPrimaryContainer,
+              color: selected ? scheme.error : scheme.onPrimaryContainer,
             ),
           ),
         ),
@@ -1016,11 +1012,7 @@ class _FeaturedMusicCard extends StatelessWidget {
     );
   }
 
-  Widget _badge(
-    BuildContext context, {
-    required String text,
-    IconData? icon,
-  }) {
+  Widget _badge(BuildContext context, {required String text, IconData? icon}) {
     final scheme = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -1331,100 +1323,100 @@ class _AlbumDetailPage extends StatelessWidget {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-      body: CustomScrollView(
-        physics: const BouncingScrollPhysics(),
-        slivers: [
-          SliverAppBar(
-            expandedHeight: 310,
-            pinned: true,
-            flexibleSpace: FlexibleSpaceBar(
-              title: Text(
-                album.title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              background: Stack(
-                fit: StackFit.expand,
-                children: [
-                  Artwork(
-                    music: album.coverMusic,
-                    size: MediaQuery.sizeOf(context).width,
-                    radius: 0,
-                  ),
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          Colors.transparent,
-                          Colors.black.withValues(alpha: .25),
-                          Colors.black.withValues(alpha: .75),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 18, 16, 40),
-            sliver: SliverList(
-              delegate: SliverChildListDelegate([
-                Text(
-                  album.artist,
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
+        body: CustomScrollView(
+          physics: const BouncingScrollPhysics(),
+          slivers: [
+            SliverAppBar(
+              expandedHeight: 310,
+              pinned: true,
+              flexibleSpace: FlexibleSpaceBar(
+                title: Text(
+                  album.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
-
-                const SizedBox(height: 6),
-
-                Text(
-                  '${album.songCount} آهنگ',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-                ),
-
-                const SizedBox(height: 16),
-
-                Row(
+                background: Stack(
+                  fit: StackFit.expand,
                   children: [
-                    const Spacer(),
-                    IconButton.filled(
-                      onPressed: album.musics.isEmpty
-                          ? null
-                          : () {
-                              player.playMusic(
-                                album.musics.first,
-                                sourceQueue: album.musics,
-                              );
-                            },
-                      icon: const Icon(Icons.play_arrow_rounded),
+                    Artwork(
+                      music: album.coverMusic,
+                      size: MediaQuery.sizeOf(context).width,
+                      radius: 0,
+                    ),
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            Colors.transparent,
+                            Colors.black.withValues(alpha: .25),
+                            Colors.black.withValues(alpha: .75),
+                          ],
+                        ),
+                      ),
                     ),
                   ],
                 ),
-
-                const SizedBox(height: 8),
-
-                ...album.musics.map((music) {
-                  return _SongRow(
-                    music: music,
-                    queue: album.musics,
-                    player: player,
-                  );
-                }),
-              ]),
+              ),
             ),
-          ),
-        ],
+
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 18, 16, 40),
+              sliver: SliverList(
+                delegate: SliverChildListDelegate([
+                  Text(
+                    album.artist,
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+
+                  const SizedBox(height: 6),
+
+                  Text(
+                    '${album.songCount} آهنگ',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+
+                  const SizedBox(height: 16),
+
+                  Row(
+                    children: [
+                      const Spacer(),
+                      IconButton.filled(
+                        onPressed: album.musics.isEmpty
+                            ? null
+                            : () {
+                                player.playMusic(
+                                  album.musics.first,
+                                  sourceQueue: album.musics,
+                                );
+                              },
+                        icon: const Icon(Icons.play_arrow_rounded),
+                      ),
+                    ],
+                  ),
+
+                  const SizedBox(height: 8),
+
+                  ...album.musics.map((music) {
+                    return _SongRow(
+                      music: music,
+                      queue: album.musics,
+                      player: player,
+                    );
+                  }),
+                ]),
+              ),
+            ),
+          ],
+        ),
       ),
-    ),
     );
   }
 }
@@ -1465,10 +1457,7 @@ class _GenreRail extends StatelessWidget {
         itemBuilder: (context, index) {
           final genre = genres[index];
           final color = _colors[index % _colors.length];
-          final songs = library.filterByGenre(
-            library.onlineMusics,
-            genre,
-          );
+          final songs = library.filterByGenre(library.onlineMusics, genre);
 
           return Material(
             color: Colors.transparent,
@@ -1613,6 +1602,7 @@ class _GenreRail extends StatelessWidget {
     );
   }
 }
+
 class _GenrePage extends StatelessWidget {
   final String genre;
   final List<MusicModel> songs;
@@ -1631,99 +1621,103 @@ class _GenrePage extends StatelessWidget {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-      bottomNavigationBar: SafeArea(
-        child: Padding(padding: const EdgeInsets.all(8), child: MiniPlayer()),
-      ),
-      body: CustomScrollView(
-        physics: const BouncingScrollPhysics(),
-        slivers: [
-          SliverAppBar(
-            expandedHeight: 220,
-            pinned: true,
-            stretch: true,
-            flexibleSpace: FlexibleSpaceBar(
-              title: Text(genre, maxLines: 1, overflow: TextOverflow.ellipsis),
-              background: Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      color,
-                      color.withValues(alpha: .55),
-                      Theme.of(context).scaffoldBackgroundColor,
-                    ],
-                  ),
+        bottomNavigationBar: SafeArea(
+          child: Padding(padding: const EdgeInsets.all(8), child: MiniPlayer()),
+        ),
+        body: CustomScrollView(
+          physics: const BouncingScrollPhysics(),
+          slivers: [
+            SliverAppBar(
+              expandedHeight: 220,
+              pinned: true,
+              stretch: true,
+              flexibleSpace: FlexibleSpaceBar(
+                title: Text(
+                  genre,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
-                child: Stack(
-                  children: [
-                    Positioned(
-                      right: -30,
-                      bottom: -35,
-                      child: Transform.rotate(
-                        angle: -.18,
-                        child: Icon(
-                          Icons.album_rounded,
-                          size: 190,
-                          color: Colors.white.withValues(alpha: .12),
-                        ),
-                      ),
+                background: Container(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        color,
+                        color.withValues(alpha: .55),
+                        Theme.of(context).scaffoldBackgroundColor,
+                      ],
                     ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 18, 16, 40),
-            sliver: SliverList.builder(
-              itemCount: songs.length + 2,
-              itemBuilder: (context, index) {
-                if (index == 0) {
-                  return Row(
+                  ),
+                  child: Stack(
                     children: [
-                      Expanded(
-                        child: Text(
-                          '${songs.length} آهنگ',
-                          style: TextStyle(
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.onSurfaceVariant,
+                      Positioned(
+                        right: -30,
+                        bottom: -35,
+                        child: Transform.rotate(
+                          angle: -.18,
+                          child: Icon(
+                            Icons.album_rounded,
+                            size: 190,
+                            color: Colors.white.withValues(alpha: .12),
                           ),
                         ),
                       ),
-
-                      IconButton.filled(
-                        onPressed: songs.isEmpty
-                            ? null
-                            : () {
-                                player.playMusic(
-                                  songs.first,
-                                  sourceQueue: songs,
-                                );
-                              },
-                        icon: const Icon(Icons.play_arrow_rounded),
-                      ),
                     ],
-                  );
-                }
-
-                if (index == 1) {
-                  return const SizedBox(height: 12);
-                }
-
-                final musicIndex = index - 2;
-
-                final music = songs[musicIndex];
-
-                return _SongRow(music: music, queue: songs, player: player);
-              },
+                  ),
+                ),
+              ),
             ),
-          ),
-        ],
+
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 18, 16, 40),
+              sliver: SliverList.builder(
+                itemCount: songs.length + 2,
+                itemBuilder: (context, index) {
+                  if (index == 0) {
+                    return Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            '${songs.length} آهنگ',
+                            style: TextStyle(
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+
+                        IconButton.filled(
+                          onPressed: songs.isEmpty
+                              ? null
+                              : () {
+                                  player.playMusic(
+                                    songs.first,
+                                    sourceQueue: songs,
+                                  );
+                                },
+                          icon: const Icon(Icons.play_arrow_rounded),
+                        ),
+                      ],
+                    );
+                  }
+
+                  if (index == 1) {
+                    return const SizedBox(height: 12);
+                  }
+
+                  final musicIndex = index - 2;
+
+                  final music = songs[musicIndex];
+
+                  return _SongRow(music: music, queue: songs, player: player);
+                },
+              ),
+            ),
+          ],
+        ),
       ),
-    ),
     );
   }
 } // -----------------------------------------------------------------------------
@@ -2139,7 +2133,10 @@ class _SearchTabState extends State<_SearchTab> {
 
           if (_type == _SearchType.all || _type == _SearchType.songs)
             if (songs.isNotEmpty) ...[
-              _SectionHeader(title: 'آهنگ‌ها', subtitle: '${songs.length} مورد'),
+              _SectionHeader(
+                title: 'آهنگ‌ها',
+                subtitle: '${songs.length} مورد',
+              ),
 
               const SizedBox(height: 8),
 
@@ -2269,7 +2266,8 @@ class _LibraryTabState extends State<_LibraryTab> {
 
     return SafeArea(
       child: Obx(() {
-        final songs = library.onlineMusics;
+        final songs = library.allMusics;
+        final deviceSongs = library.deviceMusics;
         final favorites = library.favoriteMusics;
         final playlists = library.playlists;
         final artists = library.artists;
@@ -2370,6 +2368,28 @@ class _LibraryTabState extends State<_LibraryTab> {
 
                   _libraryTile(
                     context: context,
+                    icon: Icons.phone_android_rounded,
+                    title: 'موسیقی‌های گوشی',
+                    subtitle: library.deviceLoading.value
+                        ? 'در حال اسکن موسیقی‌ها...'
+                        : '${deviceSongs.length} آهنگ',
+                    colors: const [Color(0xFF355C7D), Color(0xFF6C8EBF)],
+                    onTap: () {
+                      if (library.deviceLoading.value) return;
+
+                      Get.to(
+                        () => _DeviceMusicPage(
+                          songs: deviceSongs,
+                          player: player,
+                        ),
+                      );
+                    },
+                  ),
+
+                  const SizedBox(height: 10),
+
+                  _libraryTile(
+                    context: context,
                     icon: Icons.queue_music_rounded,
                     title: 'فهرست‌های پخش',
                     subtitle: '${playlists.length} فهرست پخش',
@@ -2419,7 +2439,8 @@ class _LibraryTabState extends State<_LibraryTab> {
                       onTap: library.loadOnline,
                       icon: Icons.library_music_outlined,
                       title: 'کتابخانه‌ات خالی است',
-                      text: 'کاتالوگ آنلاین را تازه‌سازی کن تا آهنگ‌ها اینجا نمایش داده شوند.',
+                      text:
+                          'کاتالوگ آنلاین را تازه‌سازی کن تا آهنگ‌ها اینجا نمایش داده شوند.',
                     ),
                 ]),
               ),
@@ -2662,6 +2683,843 @@ class _LibraryTabState extends State<_LibraryTab> {
   }
 }
 
+class _DeviceMusicPage extends StatefulWidget {
+  final List<MusicModel> songs;
+  final PlayerController player;
+
+  const _DeviceMusicPage({
+    required this.songs,
+    required this.player,
+  });
+
+  @override
+  State<_DeviceMusicPage> createState() => _DeviceMusicPageState();
+}
+
+class _DeviceMusicPageState extends State<_DeviceMusicPage> {
+  final GetStorage _box = GetStorage();
+  final TextEditingController _searchController =
+      TextEditingController();
+
+  String _currentPath = '';
+  String _searchQuery = '';
+
+  MusicSortType _sortType = MusicSortType.manual;
+
+  CacheService get cache => Get.find<CacheService>();
+
+  String _pathOf(MusicModel music) {
+    return (music.folderPath ?? '')
+        .replaceAll('\\', '/')
+        .split('/')
+        .where((part) => part.isNotEmpty)
+        .join('/');
+  }
+
+  String _normalizeSearch(String value) {
+    return value
+        .toLowerCase()
+        .replaceAll('ي', 'ی')
+        .replaceAll('ك', 'ک')
+        .replaceAll('\u200c', ' ')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
+  }
+
+  bool get _hasSearchQuery =>
+      _searchQuery.trim().isNotEmpty;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSortType();
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _loadSortType() {
+    try {
+      final saved = _box.read('music_sort_device');
+
+      if (saved is int &&
+          saved >= 0 &&
+          saved < MusicSortType.values.length) {
+        _sortType = MusicSortType.values[saved];
+      }
+    } catch (_) {}
+  }
+
+  Future<void> _changeSort(MusicSortType type) async {
+    setState(() {
+      _sortType = type;
+    });
+
+    try {
+      await _box.write('music_sort_device', type.index);
+    } catch (e) {
+      debugPrint('Device music sort error: $e');
+    }
+  }
+
+  void _onSearchChanged(String value) {
+    setState(() {
+      _searchQuery = value;
+    });
+  }
+
+  void _clearSearch() {
+    _searchController.clear();
+    _searchQuery = '';
+  }
+
+  // آهنگ‌های مستقیماً داخل پوشه فعلی
+  List<MusicModel> get _currentSongs {
+    return widget.songs
+        .where((music) => _pathOf(music) == _currentPath)
+        .toList();
+  }
+
+  // پوشه‌های مستقیم داخل مسیر فعلی
+  List<String> get _childFolders {
+    final folders = <String>{};
+
+    final prefix = _currentPath.isEmpty
+        ? ''
+        : '$_currentPath/';
+
+    for (final music in widget.songs) {
+      final path = _pathOf(music);
+
+      if (path.isEmpty || !path.startsWith(prefix)) {
+        continue;
+      }
+
+      final remaining = path.substring(prefix.length);
+
+      if (remaining.isEmpty) continue;
+
+      final segment = remaining.split('/').first;
+
+      if (segment.isEmpty) continue;
+
+      final folderPath = _currentPath.isEmpty
+          ? segment
+          : '$_currentPath/$segment';
+
+      folders.add(folderPath);
+    }
+
+    return folders.toList()
+      ..sort(
+        (a, b) => a.toLowerCase().compareTo(
+              b.toLowerCase(),
+            ),
+      );
+  }
+
+  // تعداد تمام آهنگ‌های موجود در یک پوشه و زیرپوشه‌هایش
+  int _folderSongCount(String folderPath) {
+    return widget.songs.where((music) {
+      final path = _pathOf(music);
+
+      return path == folderPath ||
+          path.startsWith('$folderPath/');
+    }).length;
+  }
+
+  List<MusicModel> get _displaySongs {
+    return MusicSorter.sort(
+      songs: _currentSongs,
+      type: _sortType,
+      cachedItems: cache.cachedItems,
+    );
+  }
+
+  // محدوده جستجو: در ریشه کل گوشی، داخل پوشه همان پوشه و زیرپوشه‌ها
+  List<MusicModel> get _searchScope {
+    if (_currentPath.isEmpty) {
+      return widget.songs;
+    }
+
+    final prefix = '$_currentPath/';
+
+    return widget.songs.where((music) {
+      final path = _pathOf(music);
+
+      return path == _currentPath ||
+          path.startsWith(prefix);
+    }).toList();
+  }
+
+  bool _matchesMusic(MusicModel music) {
+    final query = _normalizeSearch(_searchQuery);
+
+    if (query.isEmpty) return true;
+
+    final searchableText = [
+      music.title,
+      music.artist,
+      music.album,
+      music.genre,
+      music.lyricist,
+    ].map((value) => _normalizeSearch(value.toString()))
+        .join(' ');
+
+    return searchableText.contains(query);
+  }
+
+  List<MusicModel> get _searchResults {
+    final results = _searchScope
+        .where(_matchesMusic)
+        .toList();
+
+    return MusicSorter.sort(
+      songs: results,
+      type: _sortType,
+      cachedItems: cache.cachedItems,
+    );
+  }
+
+  List<MusicModel> get _visibleSongs {
+    return _hasSearchQuery
+        ? _searchResults
+        : _displaySongs;
+  }
+
+  void _openFolder(String path) {
+    setState(() {
+      _currentPath = path;
+      _clearSearch();
+    });
+  }
+
+  void _goToParent() {
+    if (_currentPath.isEmpty) return;
+
+    final parts = _currentPath.split('/');
+    parts.removeLast();
+
+    setState(() {
+      _currentPath = parts.join('/');
+      _clearSearch();
+    });
+  }
+
+  void _openAllSongs() {
+    Get.to(
+      () => _MusicCollectionPage(
+        title: 'همه موسیقی‌های گوشی',
+        songs: widget.songs,
+        player: widget.player,
+        sortKey: 'device',
+      ),
+    );
+  }
+
+  String get _pageTitle {
+    if (_currentPath.isEmpty) {
+      return 'موسیقی‌های گوشی';
+    }
+
+    return _currentPath.split('/').last;
+  }
+
+  String get _pageSubtitle {
+    if (_currentPath.isEmpty) {
+      return '${widget.songs.length} آهنگ شناسایی‌شده در گوشی';
+    }
+
+    return '${_folderSongCount(_currentPath)} آهنگ در این پوشه و زیرپوشه‌ها';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
+    final folders = _hasSearchQuery
+        ? <String>[]
+        : _childFolders;
+
+    final songs = _visibleSongs;
+
+    return PopScope(
+      canPop: _currentPath.isEmpty,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop && _currentPath.isNotEmpty) {
+          _goToParent();
+        }
+      },
+      child: Directionality(
+        textDirection: TextDirection.rtl,
+        child: Scaffold(
+          bottomNavigationBar: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(8),
+              child: MiniPlayer(),
+            ),
+          ),
+          body: CustomScrollView(
+            physics: const BouncingScrollPhysics(),
+            slivers: [
+              // هدر صفحه
+              SliverAppBar(
+                pinned: true,
+                expandedHeight: 190,
+                automaticallyImplyLeading: _currentPath.isEmpty,
+                leading: _currentPath.isEmpty
+                    ? null
+                    : IconButton(
+                        onPressed: _goToParent,
+                        tooltip: 'بازگشت به پوشه قبلی',
+                        icon: const Icon(
+                          Icons.arrow_forward_rounded,
+                        ),
+                      ),
+                title: const Text(
+                  'کتابخانه دستگاه',
+                  style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                foregroundColor: Colors.white,
+                backgroundColor: scheme.primary,
+                surfaceTintColor: Colors.transparent,
+                elevation: 0,
+                scrolledUnderElevation: 0,
+                actions: [
+                  PopupMenuButton<MusicSortType>(
+                    tooltip: 'مرتب‌سازی آهنگ‌ها',
+                    initialValue: _sortType,
+                    onSelected: _changeSort,
+                    icon: const Icon(
+                      Icons.sort_rounded,
+                    ),
+                    itemBuilder: (context) {
+                      return MusicSortType.values.map((type) {
+                        return PopupMenuItem(
+                          value: type,
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(type.title),
+                              ),
+                              if (_sortType == type)
+                                Icon(
+                                  Icons.check_rounded,
+                                  size: 18,
+                                  color: scheme.primary,
+                                ),
+                            ],
+                          ),
+                        );
+                      }).toList();
+                    },
+                  ),
+                  const SizedBox(width: 8),
+                ],
+                flexibleSpace: FlexibleSpaceBar(
+                  background: Stack(
+                    clipBehavior: Clip.hardEdge,
+                    children: [
+                      // پس‌زمینه هدر
+                      Positioned.fill(
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topRight,
+                              end: Alignment.bottomLeft,
+                              colors: [
+                                scheme.primary,
+                                Color.lerp(
+                                  scheme.primary,
+                                  scheme.tertiary,
+                                  0.65,
+                                )!,
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+
+                      // جزئیات تزئینی
+                      Positioned(
+                        top: -65,
+                        left: -35,
+                        child: Container(
+                          width: 185,
+                          height: 185,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Colors.white.withValues(
+                              alpha: .07,
+                            ),
+                          ),
+                        ),
+                      ),
+                      Positioned(
+                        bottom: -100,
+                        right: 80,
+                        child: Container(
+                          width: 190,
+                          height: 190,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Colors.white.withValues(
+                              alpha: .055,
+                            ),
+                          ),
+                        ),
+                      ),
+
+                      // اطلاعات صفحه
+                      Align(
+                        alignment: Alignment.bottomRight,
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(
+                            22,
+                            70,
+                            22,
+                            20,
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 58,
+                                height: 58,
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withValues(
+                                    alpha: .15,
+                                  ),
+                                  borderRadius:
+                                      BorderRadius.circular(18),
+                                  border: Border.all(
+                                    color: Colors.white.withValues(
+                                      alpha: .18,
+                                    ),
+                                  ),
+                                ),
+                                child: Icon(
+                                  _currentPath.isEmpty
+                                      ? Icons.library_music_rounded
+                                      : Icons.folder_rounded,
+                                  color: Colors.white,
+                                  size: 30,
+                                ),
+                              ),
+                              const SizedBox(width: 15),
+                              Expanded(
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      _pageTitle,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontSize: 21,
+                                        fontWeight: FontWeight.w600,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 7),
+                                    Text(
+                                      _pageSubtitle,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: Colors.white.withValues(
+                                          alpha: .82,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+              // جستجو
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                sliver: SliverToBoxAdapter(
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: scheme.surfaceContainerHighest.withValues(
+                        alpha: .55,
+                      ),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: scheme.outlineVariant.withValues(
+                          alpha: .35,
+                        ),
+                      ),
+                    ),
+                    child: TextField(
+                      controller: _searchController,
+                      onChanged: _onSearchChanged,
+                      textInputAction: TextInputAction.search,
+                      style: const TextStyle(
+                        fontSize: 14,
+                      ),
+                      decoration: InputDecoration(
+                        hintText: _currentPath.isEmpty
+                            ? 'جستجو بین آهنگ‌ها، خواننده‌ها و آلبوم‌ها'
+                            : 'جستجو در این پوشه و زیرپوشه‌ها',
+                        hintStyle: TextStyle(
+                          fontSize: 12,
+                          color: scheme.onSurfaceVariant,
+                        ),
+                        prefixIcon: Icon(
+                          Icons.search_rounded,
+                          color: scheme.onSurfaceVariant,
+                        ),
+                        suffixIcon: _searchQuery.isNotEmpty
+                            ? IconButton(
+                                tooltip: 'پاک کردن جستجو',
+                                onPressed: () {
+                                  setState(() {
+                                    _clearSearch();
+                                  });
+                                },
+                                icon: const Icon(
+                                  Icons.close_rounded,
+                                  size: 20,
+                                ),
+                              )
+                            : null,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: BorderSide.none,
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: BorderSide.none,
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: BorderSide(
+                            color: scheme.primary.withValues(
+                              alpha: .6,
+                            ),
+                            width: 1.2,
+                          ),
+                        ),
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 15,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+
+              // کارت ورود به فهرست یکپارچه
+              if (!_hasSearchQuery)
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                  sliver: SliverToBoxAdapter(
+                    child: Material(
+                      color: scheme.primaryContainer.withValues(
+                        alpha: .55,
+                      ),
+                      borderRadius: BorderRadius.circular(16),
+                      clipBehavior: Clip.antiAlias,
+                      child: InkWell(
+                        onTap: _openAllSongs,
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.library_music_rounded,
+                                color: scheme.primary,
+                                size: 30,
+                              ),
+                              const SizedBox(width: 14),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.start,
+                                  children: [
+                                    const Text(
+                                      'همه آهنگ‌ها',
+                                      style: TextStyle(
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      '${widget.songs.length} آهنگ از حافظه گوشی',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: scheme.onSurfaceVariant,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const Icon(
+                                Icons.chevron_left_rounded,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+
+              // پوشه‌ها
+              if (folders.isNotEmpty) ...[
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(16, 20, 16, 10),
+                  sliver: SliverToBoxAdapter(
+                    child: Text(
+                      'پوشه‌ها (${folders.length})',
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
+
+                SliverPadding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  sliver: SliverList.builder(
+                    itemCount: folders.length,
+                    itemBuilder: (context, index) {
+                      final path = folders[index];
+                      final name = path.split('/').last;
+                      final count = _folderSongCount(path);
+
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: Material(
+                          color: scheme.surfaceContainerHighest.withValues(
+                            alpha: .5,
+                          ),
+                          borderRadius: BorderRadius.circular(14),
+                          clipBehavior: Clip.antiAlias,
+                          child: InkWell(
+                            onTap: () => _openFolder(path),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 13,
+                                vertical: 12,
+                              ),
+                              child: Row(
+                                children: [
+                                  Container(
+                                    width: 48,
+                                    height: 48,
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFFD6A34C)
+                                          .withValues(alpha: .15),
+                                      borderRadius:
+                                          BorderRadius.circular(12),
+                                    ),
+                                    child: const Icon(
+                                      Icons.folder_rounded,
+                                      color: Color(0xFFD6A34C),
+                                      size: 27,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 13),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          name,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                            fontSize: 15,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 4),
+                                        Text(
+                                          '$count آهنگ',
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            color: scheme.onSurfaceVariant,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  Icon(
+                                    Icons.chevron_left_rounded,
+                                    color: scheme.onSurfaceVariant,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
+
+              // آهنگ‌ها یا نتایج جستجو
+              if (songs.isNotEmpty) ...[
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(16, 22, 16, 8),
+                  sliver: SliverToBoxAdapter(
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            _hasSearchQuery
+                                ? 'نتایج جستجو'
+                                : _currentPath.isEmpty
+                                    ? 'آهنگ‌های بدون پوشه'
+                                    : 'آهنگ‌های این پوشه',
+                            style: const TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                        Text(
+                          '${songs.length} آهنگ',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                        if (!_hasSearchQuery) ...[
+                          const SizedBox(width: 8),
+                          IconButton(
+                            tooltip: 'پخش تصادفی',
+                            onPressed: () {
+                              widget.player.playMusic(
+                                songs.first,
+                                sourceQueue: songs,
+                              );
+                              widget.player.toggleShuffle();
+                            },
+                            icon: const Icon(
+                              Icons.shuffle_rounded,
+                            ),
+                          ),
+                          FilledButton.tonalIcon(
+                            onPressed: () {
+                              widget.player.playMusic(
+                                songs.first,
+                                sourceQueue: songs,
+                              );
+                            },
+                            icon: const Icon(
+                              Icons.play_arrow_rounded,
+                            ),
+                            label: const Text('پخش'),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 35),
+                  sliver: SliverList.builder(
+                    itemCount: songs.length,
+                    itemBuilder: (context, index) {
+                      final music = songs[index];
+
+                      return Material(
+                        color: Colors.transparent,
+                        child: _SongRow(
+                          music: music,
+                          queue: songs,
+                          player: widget.player,
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
+
+              // حالت بدون نتیجه یا پوشه خالی
+              if (songs.isEmpty &&
+                  (_hasSearchQuery ||
+                      (folders.isEmpty && !_hasSearchQuery)))
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(32),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            _hasSearchQuery
+                                ? Icons.search_off_rounded
+                                : Icons.folder_open_rounded,
+                            size: 48,
+                            color: scheme.onSurfaceVariant.withValues(
+                              alpha: .55,
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          Text(
+                            _hasSearchQuery
+                                ? 'نتیجه‌ای برای جستجوی شما پیدا نشد'
+                                : 'این پوشه خالی است',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ),
+                          if (_hasSearchQuery) ...[
+                            const SizedBox(height: 8),
+                            TextButton(
+                              onPressed: () {
+                                setState(_clearSearch);
+                              },
+                              child: const Text('پاک کردن جستجو'),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+
+              const SliverToBoxAdapter(
+                child: SizedBox(height: 30),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _MusicCollectionPage extends StatefulWidget {
   final String title;
   final List<MusicModel> songs;
@@ -2800,154 +3658,174 @@ class _MusicCollectionPageState extends State<_MusicCollectionPage> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-      bottomNavigationBar: SafeArea(
-        child: Padding(padding: const EdgeInsets.all(8), child: MiniPlayer()),
-      ),
-      body: CustomScrollView(
-        physics: const BouncingScrollPhysics(),
-        slivers: [
-          SliverAppBar(
-            pinned: true,
-            expandedHeight: 245,
-            flexibleSpace: FlexibleSpaceBar(
-              title: Text(
-                widget.title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              background: Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      scheme.primaryContainer,
-                      scheme.tertiaryContainer,
-                      scheme.surface,
-                    ],
-                  ),
+        bottomNavigationBar: SafeArea(
+          child: Padding(padding: const EdgeInsets.all(8), child: MiniPlayer()),
+        ),
+        body: CustomScrollView(
+          physics: const BouncingScrollPhysics(),
+          slivers: [
+            SliverAppBar(
+              pinned: true,
+              expandedHeight: 245,
+              flexibleSpace: FlexibleSpaceBar(
+                title: Text(
+                  widget.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
-                child: Stack(
-                  children: [
-                    if (coverMusic != null)
-                      Positioned(
-                        right: -30,
-                        bottom: -35,
-                        child: Opacity(
-                          opacity: .28,
-                          child: Transform.rotate(
-                            angle: .08,
-                            child: Artwork(
-                              music: coverMusic,
-                              size: 220,
-                              radius: 28,
+                background: Container(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        scheme.primaryContainer,
+                        scheme.tertiaryContainer,
+                        scheme.surface,
+                      ],
+                    ),
+                  ),
+                  child: Stack(
+                    children: [
+                      if (coverMusic != null)
+                        Positioned(
+                          right: -30,
+                          bottom: -35,
+                          child: Opacity(
+                            opacity: .28,
+                            child: Transform.rotate(
+                              angle: .08,
+                              child: Artwork(
+                                music: coverMusic,
+                                size: 220,
+                                radius: 28,
+                              ),
                             ),
                           ),
                         ),
+                      Positioned(
+                        left: 20,
+                        bottom: 60,
+                        child: Icon(
+                          widget.offlineMode
+                              ? Icons.offline_pin_rounded
+                              : Icons.library_music_rounded,
+                          size: 54,
+                          color: scheme.onPrimaryContainer.withValues(
+                            alpha: .8,
+                          ),
+                        ),
                       ),
-                    Positioned(
-                      left: 20,
-                      bottom: 60,
-                      child: Icon(
-                        widget.offlineMode
-                            ? Icons.offline_pin_rounded
-                            : Icons.library_music_rounded,
-                        size: 54,
-                        color: scheme.onPrimaryContainer.withValues(alpha: .8),
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
+              actions: [
+                PopupMenuButton<MusicSortType>(
+                  icon: const Icon(Icons.sort),
+                  tooltip: 'مرتب‌سازی',
+                  initialValue: _sortType,
+                  onSelected: _changeSort,
+                  itemBuilder: (context) {
+                    return MusicSortType.values.map((type) {
+                      return PopupMenuItem<MusicSortType>(
+                        value: type,
+                        child: Row(
+                          children: [
+                            Expanded(child: Text(type.title)),
+                            if (_sortType == type)
+                              const Icon(Icons.check, size: 18),
+                          ],
+                        ),
+                      );
+                    }).toList();
+                  },
+                ),
+              ],
             ),
-            actions: [
-              PopupMenuButton<MusicSortType>(
-                icon: const Icon(Icons.sort),
-                tooltip: 'مرتب‌سازی',
-                initialValue: _sortType,
-                onSelected: _changeSort,
-                itemBuilder: (context) {
-                  return MusicSortType.values.map((type) {
-                    return PopupMenuItem<MusicSortType>(
-                      value: type,
-                      child: Row(
-                        children: [
-                          Expanded(child: Text(type.title)),
-                          if (_sortType == type)
-                            const Icon(Icons.check, size: 18),
-                        ],
+            if (_displaySongs.isNotEmpty) ...[
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 18, 16, 0),
+                sliver: SliverToBoxAdapter(
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          '${_displaySongs.length} آهنگ',
+                          style: TextStyle(color: scheme.onSurfaceVariant),
+                        ),
                       ),
-                    );
-                  }).toList();
-                },
+                      IconButton(
+                        tooltip: 'پخش تصادفی',
+                        onPressed: () {
+                          widget.player.playMusic(
+                            _displaySongs.first,
+                            sourceQueue: _displaySongs,
+                          );
+                          widget.player.toggleShuffle();
+                        },
+                        icon: const Icon(Icons.shuffle_rounded),
+                      ),
+                      const SizedBox(width: 6),
+                      FilledButton.tonalIcon(
+                        onPressed: () {
+                          widget.player.playMusic(
+                            _displaySongs.first,
+                            sourceQueue: _displaySongs,
+                          );
+                        },
+                        icon: const Icon(Icons.play_arrow_rounded),
+                        label: const Text('پخش'),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ],
-          ),
-          if (_displaySongs.isNotEmpty) ...[
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(16, 18, 16, 0),
-              sliver: SliverToBoxAdapter(
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        '${_displaySongs.length} آهنگ',
-                        style: TextStyle(color: scheme.onSurfaceVariant),
-                      ),
-                    ),
-                    IconButton(
-                      tooltip: 'پخش تصادفی',
-                      onPressed: () {
-                        widget.player.playMusic(
-                          _displaySongs.first,
-                          sourceQueue: _displaySongs,
-                        );
-                        widget.player.toggleShuffle();
-                      },
-                      icon: const Icon(Icons.shuffle_rounded),
-                    ),
-                    const SizedBox(width: 6),
-                    FilledButton.tonalIcon(
-                      onPressed: () {
-                        widget.player.playMusic(
-                          _displaySongs.first,
-                          sourceQueue: _displaySongs,
-                        );
-                      },
-                      icon: const Icon(Icons.play_arrow_rounded),
-                      label: const Text('پخش'),
-                    ),
-                  ],
+            if (_displaySongs.isEmpty)
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: Center(
+                  child: Text(
+                    widget.offlineMode
+                        ? 'هنوز آهنگی ذخیره نشده'
+                        : 'هنوز چیزی اینجا نیست',
+                  ),
                 ),
-              ),
-            ),
-          ],
-          if (_displaySongs.isEmpty)
-            SliverFillRemaining(
-              hasScrollBody: false,
-              child: Center(
-                child: Text(
-                  widget.offlineMode
-                      ? 'هنوز آهنگی ذخیره نشده'
-                      : 'هنوز چیزی اینجا نیست',
-                ),
-              ),
-            )
-          else ...[
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 40),
-              sliver:
-                  widget.onReorder != null && _sortType == MusicSortType.manual
-                  ? SliverReorderableList(
-                      itemCount: _displaySongs.length,
-                      onReorder: _reorderSongs,
-                      itemBuilder: (context, index) {
-                        final music = _displaySongs[index];
+              )
+            else ...[
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 40),
+                sliver:
+                    widget.onReorder != null &&
+                        _sortType == MusicSortType.manual
+                    ? SliverReorderableList(
+                        itemCount: _displaySongs.length,
+                        onReorder: _reorderSongs,
+                        itemBuilder: (context, index) {
+                          final music = _displaySongs[index];
 
-                        return ReorderableDelayedDragStartListener(
-                          key: ValueKey(music.id),
-                          index: index,
-                          child: Material(
+                          return ReorderableDelayedDragStartListener(
+                            key: ValueKey(music.id),
+                            index: index,
+                            child: Material(
+                              color: Colors.transparent,
+                              child: _SongRow(
+                                music: music,
+                                queue: _displaySongs,
+                                player: widget.player,
+                                onRemove: _removeSong,
+                              ),
+                            ),
+                          );
+                        },
+                      )
+                    : SliverList.builder(
+                        itemCount: _displaySongs.length,
+                        itemBuilder: (context, index) {
+                          final music = _displaySongs[index];
+
+                          return Material(
                             color: Colors.transparent,
                             child: _SongRow(
                               music: music,
@@ -2955,74 +3833,57 @@ class _MusicCollectionPageState extends State<_MusicCollectionPage> {
                               player: widget.player,
                               onRemove: _removeSong,
                             ),
-                          ),
-                        );
-                      },
-                    )
-                  : SliverList.builder(
-                      itemCount: _displaySongs.length,
-                      itemBuilder: (context, index) {
-                        final music = _displaySongs[index];
+                          );
+                        },
+                      ),
+              ),
+              const SliverToBoxAdapter(child: SizedBox(height: 16)),
 
-                        return Material(
-                          color: Colors.transparent,
-                          child: _SongRow(
-                            music: music,
-                            queue: _displaySongs,
-                            player: widget.player,
-                            onRemove: _removeSong,
-                          ),
-                        );
-                      },
-                    ),
-            ),
-            const SliverToBoxAdapter(child: SizedBox(height: 16)),
+              //   SliverPadding(
+              //     padding: const EdgeInsets.fromLTRB(16, 0, 16, 40),
+              //     sliver: widget.onReorder != null
+              //         ? SliverReorderableList(
+              //             itemCount: _songs.length,
+              //             onReorder: _reorderSongs,
+              //             itemBuilder: (context, index) {
+              //               final music = _songs[index];
 
-            //   SliverPadding(
-            //     padding: const EdgeInsets.fromLTRB(16, 0, 16, 40),
-            //     sliver: widget.onReorder != null
-            //         ? SliverReorderableList(
-            //             itemCount: _songs.length,
-            //             onReorder: _reorderSongs,
-            //             itemBuilder: (context, index) {
-            //               final music = _songs[index];
+              //               return ReorderableDelayedDragStartListener(
+              //                 key: ValueKey(music.id),
+              //                 index: index,
+              //                 child: Material(
+              //                   color: Colors.transparent,
+              //                   child: _SongRow(
+              //                     music: music,
+              //                     queue: _songs,
+              //                     player: widget.player,
+              //                     onRemove: _removeSong,
+              //                   ),
+              //                 ),
+              //               );
+              //             },
+              //           )
+              //         : SliverList.builder(
+              //             itemCount: _songs.length,
+              //             itemBuilder: (context, index) {
+              //               final music = _songs[index];
 
-            //               return ReorderableDelayedDragStartListener(
-            //                 key: ValueKey(music.id),
-            //                 index: index,
-            //                 child: Material(
-            //                   color: Colors.transparent,
-            //                   child: _SongRow(
-            //                     music: music,
-            //                     queue: _songs,
-            //                     player: widget.player,
-            //                     onRemove: _removeSong,
-            //                   ),
-            //                 ),
-            //               );
-            //             },
-            //           )
-            //         : SliverList.builder(
-            //             itemCount: _songs.length,
-            //             itemBuilder: (context, index) {
-            //               final music = _songs[index];
-
-            //               return Material(
-            //                 color: Colors.transparent,
-            //                 child: _SongRow(
-            //                   music: music,
-            //                   queue: _songs,
-            //                   player: widget.player,
-            //                   onRemove: _removeSong,
-            //                 ),
-            //               );
-            //             },
-            //           ),
-            //   ),
+              //               return Material(
+              //                 color: Colors.transparent,
+              //                 child: _SongRow(
+              //                   music: music,
+              //                   queue: _songs,
+              //                   player: widget.player,
+              //                   onRemove: _removeSong,
+              //                 ),
+              //               );
+              //             },
+              //           ),
+              //   ),
+            ],
           ],
-        ],
+        ),
       ),
-    ),
     );
   }
 }
@@ -3038,59 +3899,61 @@ class _ArtistsPage extends StatelessWidget {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-      bottomNavigationBar: SafeArea(
-        child: Padding(padding: EdgeInsets.all(8), child: MiniPlayer()),
-      ),
-      appBar: AppBar(title: const Text('هنرمندان')),
-      body: Obx(() {
-        final artists = library.artists;
+        bottomNavigationBar: SafeArea(
+          child: Padding(padding: EdgeInsets.all(8), child: MiniPlayer()),
+        ),
+        appBar: AppBar(title: const Text('هنرمندان')),
+        body: Obx(() {
+          final artists = library.artists;
 
-        if (artists.isEmpty) {
-          return const Center(child: Text('هنرمندی پیدا نشد'));
-        }
+          if (artists.isEmpty) {
+            return const Center(child: Text('هنرمندی پیدا نشد'));
+          }
 
-        return ListView.separated(
-          physics: const BouncingScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(16, 10, 16, 40),
-          itemCount: artists.length,
-          separatorBuilder: (_, __) {
-            return const Divider(height: 1, indent: 74);
-          },
-          itemBuilder: (context, index) {
-            final artist = artists[index];
+          return ListView.separated(
+            physics: const BouncingScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 40),
+            itemCount: artists.length,
+            separatorBuilder: (_, __) {
+              return const Divider(height: 1, indent: 74);
+            },
+            itemBuilder: (context, index) {
+              final artist = artists[index];
 
-            return ListTile(
-              minTileHeight: 78,
-              contentPadding: EdgeInsets.zero,
-              leading: Hero(
-                tag: 'artist_${artist.name}',
-                child: ClipOval(
-                  child: Artwork(
-                    music: artist.coverMusic,
-                    size: 60,
-                    radius: 30,
+              return ListTile(
+                minTileHeight: 78,
+                contentPadding: EdgeInsets.zero,
+                leading: Hero(
+                  tag: 'artist_${artist.name}',
+                  child: ClipOval(
+                    child: Artwork(
+                      music: artist.coverMusic,
+                      size: 60,
+                      radius: 30,
+                    ),
                   ),
                 ),
-              ),
-              title: Text(
-                artist.name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
+                title: Text(
+                  artist.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
-              ),
-              subtitle: Text('${artist.songCount} آهنگ'),
-              trailing: const Icon(Icons.chevron_right_rounded),
-              onTap: () {
-                Get.to(() => _ArtistDetailPage(artist: artist, player: player));
-              },
-            );
-          },
-        );
-      }),
-    ),
+                subtitle: Text('${artist.songCount} آهنگ'),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () {
+                  Get.to(
+                    () => _ArtistDetailPage(artist: artist, player: player),
+                  );
+                },
+              );
+            },
+          );
+        }),
+      ),
     );
   }
 }
@@ -3108,96 +3971,96 @@ class _ArtistDetailPage extends StatelessWidget {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-      bottomNavigationBar: SafeArea(
-        child: Padding(padding: EdgeInsets.all(8), child: MiniPlayer()),
-      ),
-      body: CustomScrollView(
-        physics: const BouncingScrollPhysics(),
-        slivers: [
-          SliverAppBar(
-            pinned: true,
-            expandedHeight: 320,
-            flexibleSpace: FlexibleSpaceBar(
-              title: Text(
-                artist.name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              background: Stack(
-                fit: StackFit.expand,
-                children: [
-                  Hero(
-                    tag: 'artist_${artist.name}',
-                    child: Artwork(
-                      music: artist.coverMusic,
-                      size: MediaQuery.sizeOf(context).width,
-                      radius: 0,
-                    ),
-                  ),
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          Colors.transparent,
-                          Colors.black.withValues(alpha: .22),
-                          Colors.black.withValues(alpha: .85),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 20, 16, 40),
-            sliver: SliverList(
-              delegate: SliverChildListDelegate([
-                Row(
+        bottomNavigationBar: SafeArea(
+          child: Padding(padding: EdgeInsets.all(8), child: MiniPlayer()),
+        ),
+        body: CustomScrollView(
+          physics: const BouncingScrollPhysics(),
+          slivers: [
+            SliverAppBar(
+              pinned: true,
+              expandedHeight: 320,
+              flexibleSpace: FlexibleSpaceBar(
+                title: Text(
+                  artist.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                background: Stack(
+                  fit: StackFit.expand,
                   children: [
-                    Expanded(
-                      child: Text(
-                        '${artist.songCount} آهنگ',
-                        style: TextStyle(color: scheme.onSurfaceVariant),
+                    Hero(
+                      tag: 'artist_${artist.name}',
+                      child: Artwork(
+                        music: artist.coverMusic,
+                        size: MediaQuery.sizeOf(context).width,
+                        radius: 0,
                       ),
                     ),
-                    FilledButton.tonalIcon(
-                      onPressed: artist.musics.isEmpty
-                          ? null
-                          : () {
-                              player.playMusic(
-                                artist.musics.first,
-                                sourceQueue: artist.musics,
-                              );
-                            },
-                      icon: const Icon(Icons.play_arrow_rounded),
-                      label: const Text('پخش'),
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            Colors.transparent,
+                            Colors.black.withValues(alpha: .22),
+                            Colors.black.withValues(alpha: .85),
+                          ],
+                        ),
+                      ),
                     ),
                   ],
                 ),
-
-                const SizedBox(height: 28),
-
-                const _SectionHeader(title: 'همه آهنگ‌ها'),
-
-                const SizedBox(height: 10),
-
-                ...artist.musics.map(
-                  (music) => _SongRow(
-                    music: music,
-                    queue: artist.musics,
-                    player: player,
-                  ),
-                ),
-              ]),
+              ),
             ),
-          ),
-        ],
+
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 20, 16, 40),
+              sliver: SliverList(
+                delegate: SliverChildListDelegate([
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          '${artist.songCount} آهنگ',
+                          style: TextStyle(color: scheme.onSurfaceVariant),
+                        ),
+                      ),
+                      FilledButton.tonalIcon(
+                        onPressed: artist.musics.isEmpty
+                            ? null
+                            : () {
+                                player.playMusic(
+                                  artist.musics.first,
+                                  sourceQueue: artist.musics,
+                                );
+                              },
+                        icon: const Icon(Icons.play_arrow_rounded),
+                        label: const Text('پخش'),
+                      ),
+                    ],
+                  ),
+
+                  const SizedBox(height: 28),
+
+                  const _SectionHeader(title: 'همه آهنگ‌ها'),
+
+                  const SizedBox(height: 10),
+
+                  ...artist.musics.map(
+                    (music) => _SongRow(
+                      music: music,
+                      queue: artist.musics,
+                      player: player,
+                    ),
+                  ),
+                ]),
+              ),
+            ),
+          ],
+        ),
       ),
-    ),
     );
   }
 }
@@ -3213,104 +4076,108 @@ class _AlbumsPage extends StatelessWidget {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-      bottomNavigationBar: SafeArea(
-        child: Padding(padding: EdgeInsets.all(8), child: MiniPlayer()),
-      ),
-      appBar: AppBar(title: const Text('آلبوم‌ها')),
-      body: Obx(() {
-        final albums = library.albums;
+        bottomNavigationBar: SafeArea(
+          child: Padding(padding: EdgeInsets.all(8), child: MiniPlayer()),
+        ),
+        appBar: AppBar(title: const Text('آلبوم‌ها')),
+        body: Obx(() {
+          final albums = library.albums;
 
-        if (albums.isEmpty) {
-          return const Center(child: Text('آلبومی پیدا نشد'));
-        }
+          if (albums.isEmpty) {
+            return const Center(child: Text('آلبومی پیدا نشد'));
+          }
 
-        return GridView.builder(
-          physics: const BouncingScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 40),
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
-            crossAxisSpacing: 14,
-            mainAxisSpacing: 22,
-            childAspectRatio: .72,
-          ),
-          itemCount: albums.length,
-          itemBuilder: (context, index) {
-            final album = albums[index];
+          return GridView.builder(
+            physics: const BouncingScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 40),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              crossAxisSpacing: 14,
+              mainAxisSpacing: 22,
+              childAspectRatio: .72,
+            ),
+            itemCount: albums.length,
+            itemBuilder: (context, index) {
+              final album = albums[index];
 
-            return InkWell(
-              borderRadius: BorderRadius.circular(14),
-              onTap: () {
-                Get.to(() => _AlbumDetailPage(album: album, player: player));
-              },
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        Artwork(music: album.coverMusic, size: 300, radius: 14),
+              return InkWell(
+                borderRadius: BorderRadius.circular(14),
+                onTap: () {
+                  Get.to(() => _AlbumDetailPage(album: album, player: player));
+                },
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          Artwork(
+                            music: album.coverMusic,
+                            size: 300,
+                            radius: 14,
+                          ),
 
-                        Positioned(
-                          right: 8,
-                          bottom: 8,
-                          child: Container(
-                            width: 36,
-                            height: 36,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: Colors.black.withValues(alpha: .68),
-                            ),
-                            child: const Icon(
-                              Icons.play_arrow_rounded,
-                              color: Colors.white,
+                          Positioned(
+                            right: 8,
+                            bottom: 8,
+                            child: Container(
+                              width: 36,
+                              height: 36,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: Colors.black.withValues(alpha: .68),
+                              ),
+                              child: const Icon(
+                                Icons.play_arrow_rounded,
+                                color: Colors.white,
+                              ),
                             ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
 
-                  const SizedBox(height: 9),
+                    const SizedBox(height: 9),
 
-                  Text(
-                    album.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
+                    Text(
+                      album.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
-                  ),
 
-                  const SizedBox(height: 3),
+                    const SizedBox(height: 3),
 
-                  Text(
-                    album.artist,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    Text(
+                      album.artist,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
                     ),
-                  ),
 
-                  const SizedBox(height: 2),
+                    const SizedBox(height: 2),
 
-                  Text(
-                    '${album.songCount} آهنگ',
-                    style: TextStyle(
-                      fontSize: 10,
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    Text(
+                      '${album.songCount} آهنگ',
+                      style: TextStyle(
+                        fontSize: 10,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
                     ),
-                  ),
-                ],
-              ),
-            );
-          },
-        );
-      }),
-    ),
+                  ],
+                ),
+              );
+            },
+          );
+        }),
+      ),
     );
   }
 }
@@ -3338,134 +4205,137 @@ class _UserPlaylistsPage extends StatelessWidget {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-      bottomNavigationBar: SafeArea(
-        child: Padding(padding: EdgeInsets.all(8), child: MiniPlayer()),
-      ),
-      appBar: AppBar(
-        title: const Text('فهرست‌های پخش'),
-        actions: [
-          IconButton(
-            tooltip: 'ساخت فهرست پخش',
-            onPressed: onCreatePlaylist,
-            icon: const Icon(Icons.add_rounded),
-          ),
-        ],
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: onCreatePlaylist,
-        icon: const Icon(Icons.add_rounded),
-        label: const Text('فهرست تازه'),
-      ),
-      body: Obx(() {
-        final playlists = library.playlists;
-
-        if (playlists.isEmpty) {
-          return Center(
-            child: Padding(
-              padding: const EdgeInsets.all(30),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.queue_music_rounded, size: 66),
-
-                  const SizedBox(height: 16),
-
-                  const Text(
-                    'هنوز فهرست پخشی نساخته‌ای',
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
-                  ),
-
-                  const SizedBox(height: 8),
-
-                  Text(
-                    'یک فهرست بساز و آهنگ‌های محبوبت را به آن اضافه کن.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-
-                  const SizedBox(height: 22),
-
-                  FilledButton.icon(
-                    onPressed: onCreatePlaylist,
-                    icon: const Icon(Icons.add_rounded),
-                    label: const Text('ساخت فهرست پخش'),
-                  ),
-                ],
-              ),
+        bottomNavigationBar: SafeArea(
+          child: Padding(padding: EdgeInsets.all(8), child: MiniPlayer()),
+        ),
+        appBar: AppBar(
+          title: const Text('فهرست‌های پخش'),
+          actions: [
+            IconButton(
+              tooltip: 'ساخت فهرست پخش',
+              onPressed: onCreatePlaylist,
+              icon: const Icon(Icons.add_rounded),
             ),
-          );
-        }
+          ],
+        ),
+        floatingActionButton: FloatingActionButton.extended(
+          onPressed: onCreatePlaylist,
+          icon: const Icon(Icons.add_rounded),
+          label: const Text('فهرست تازه'),
+        ),
+        body: Obx(() {
+          final playlists = library.playlists;
 
-        return ListView.separated(
-          physics: const BouncingScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
-          itemCount: playlists.length,
-          separatorBuilder: (_, __) {
-            return const SizedBox(height: 6);
-          },
-          itemBuilder: (context, index) {
-            final playlist = playlists[index];
+          if (playlists.isEmpty) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(30),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.queue_music_rounded, size: 66),
 
-            final songs = library.playlistMusics(playlist);
+                    const SizedBox(height: 16),
 
-            return ListTile(
-              minTileHeight: 76,
-              contentPadding: EdgeInsets.zero,
+                    const Text(
+                      'هنوز فهرست پخشی نساخته‌ای',
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
 
-              leading: _PlaylistArtwork(songs: songs),
+                    const SizedBox(height: 8),
 
-              title: Text(
-                playlist.name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontWeight: FontWeight.w600),
+                    Text(
+                      'یک فهرست بساز و آهنگ‌های محبوبت را به آن اضافه کن.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+
+                    const SizedBox(height: 22),
+
+                    FilledButton.icon(
+                      onPressed: onCreatePlaylist,
+                      icon: const Icon(Icons.add_rounded),
+                      label: const Text('ساخت فهرست پخش'),
+                    ),
+                  ],
+                ),
               ),
-
-              subtitle: Text('${songs.length} آهنگ'),
-
-              trailing: PopupMenuButton<String>(
-                onSelected: (value) {
-                  if (value == 'rename') {
-                    onRenamePlaylist(playlist.id, playlist.name);
-                  }
-
-                  if (value == 'delete') {
-                    onDeletePlaylist(playlist.id);
-                  }
-                },
-                itemBuilder: (_) => const [
-                  PopupMenuItem(value: 'rename', child: Text('تغییر نام')),
-                  PopupMenuItem(value: 'delete', child: Text('حذف')),
-                ],
-              ),
-
-              onTap: () {
-                Get.to(
-                  () => _MusicCollectionPage(
-                    title: playlist.name,
-                    songs: songs,
-                    player: player,
-                    sortKey: 'playlist_${playlist.id}',
-                    onRemove: (music) {
-                      return library.removeFromPlaylist(playlist.id, music);
-                    },
-                    onReorder: (oldIndex, newIndex) {
-                      return library.reorderPlaylist(
-                        playlist.id,
-                        oldIndex,
-                        newIndex,
-                      );
-                    },
-                  ),
-                );
-              },
             );
-          },
-        );
-      }),
-    ),
+          }
+
+          return ListView.separated(
+            physics: const BouncingScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
+            itemCount: playlists.length,
+            separatorBuilder: (_, __) {
+              return const SizedBox(height: 6);
+            },
+            itemBuilder: (context, index) {
+              final playlist = playlists[index];
+
+              final songs = library.playlistMusics(playlist);
+
+              return ListTile(
+                minTileHeight: 76,
+                contentPadding: EdgeInsets.zero,
+
+                leading: _PlaylistArtwork(songs: songs),
+
+                title: Text(
+                  playlist.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+
+                subtitle: Text('${songs.length} آهنگ'),
+
+                trailing: PopupMenuButton<String>(
+                  onSelected: (value) {
+                    if (value == 'rename') {
+                      onRenamePlaylist(playlist.id, playlist.name);
+                    }
+
+                    if (value == 'delete') {
+                      onDeletePlaylist(playlist.id);
+                    }
+                  },
+                  itemBuilder: (_) => const [
+                    PopupMenuItem(value: 'rename', child: Text('تغییر نام')),
+                    PopupMenuItem(value: 'delete', child: Text('حذف')),
+                  ],
+                ),
+
+                onTap: () {
+                  Get.to(
+                    () => _MusicCollectionPage(
+                      title: playlist.name,
+                      songs: songs,
+                      player: player,
+                      sortKey: 'playlist_${playlist.id}',
+                      onRemove: (music) {
+                        return library.removeFromPlaylist(playlist.id, music);
+                      },
+                      onReorder: (oldIndex, newIndex) {
+                        return library.reorderPlaylist(
+                          playlist.id,
+                          oldIndex,
+                          newIndex,
+                        );
+                      },
+                    ),
+                  );
+                },
+              );
+            },
+          );
+        }),
+      ),
     );
   }
 }
@@ -3960,12 +4830,14 @@ class _SongRow extends StatelessWidget {
       return Container(
         margin: const EdgeInsets.only(bottom: 6),
         decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surfaceContainerLow
-              .withValues(alpha: .72),
+          color: Theme.of(
+            context,
+          ).colorScheme.surfaceContainerLow.withValues(alpha: .72),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: Theme.of(context).colorScheme.outlineVariant
-                .withValues(alpha: .22),
+            color: Theme.of(
+              context,
+            ).colorScheme.outlineVariant.withValues(alpha: .22),
           ),
         ),
         child: InkWell(
@@ -3975,97 +4847,97 @@ class _SongRow extends StatelessWidget {
           },
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-          child: Row(
-            children: [
-              Stack(
-                children: [
-                  Artwork(music: music, size: 54, radius: 8),
-
-                  if (isCurrent && player.isPlaying.value)
-                    Positioned.fill(
-                      child: Container(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(8),
-                          color: Colors.black.withValues(alpha: .35),
-                        ),
-                        child: const Icon(
-                          Icons.graphic_eq_rounded,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-
-              const SizedBox(width: 12),
-
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+            child: Row(
+              children: [
+                Stack(
                   children: [
-                    Text(
-                      music.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 14.5,
-                        fontWeight: FontWeight.w500,
-                        color: isCurrent
-                            ? Theme.of(context).colorScheme.primary
-                            : null,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Row(
-                      children: [
-                        if (isCached) ...[
-                          Icon(
-                            Icons.offline_pin_rounded,
-                            size: 13,
-                            color: Theme.of(context).colorScheme.primary,
+                    Artwork(music: music, size: 54, radius: 8),
+
+                    if (isCurrent && player.isPlaying.value)
+                      Positioned.fill(
+                        child: Container(
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(8),
+                            color: Colors.black.withValues(alpha: .35),
                           ),
-                          const SizedBox(width: 4),
-                        ],
-                        Expanded(
-                          child: Text(
-                            _subtitle(),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 12.5,
-                              color: Theme.of(
-                                context,
-                              ).colorScheme.onSurfaceVariant,
-                            ),
+                          child: const Icon(
+                            Icons.graphic_eq_rounded,
+                            color: Colors.white,
                           ),
                         ),
-                      ],
-                    ),
+                      ),
                   ],
                 ),
-              ),
 
-              if (isFavorite)
-                Padding(
-                  padding: const EdgeInsets.only(left: 4),
-                  child: Icon(
-                    Icons.favorite_rounded,
-                    size: 17,
-                    color: Theme.of(context).colorScheme.primary,
+                const SizedBox(width: 12),
+
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        music.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w500,
+                          color: isCurrent
+                              ? Theme.of(context).colorScheme.primary
+                              : null,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Row(
+                        children: [
+                          if (isCached) ...[
+                            Icon(
+                              Icons.offline_pin_rounded,
+                              size: 13,
+                              color: Theme.of(context).colorScheme.primary,
+                            ),
+                            const SizedBox(width: 4),
+                          ],
+                          Expanded(
+                            child: Text(
+                              _subtitle(),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
                 ),
 
-              IconButton(
-                tooltip: 'گزینه‌های بیشتر',
-                onPressed: () {
-                  _showOptions(context);
-                },
-                icon: const Icon(Icons.more_vert_rounded),
-              ),
-            ],
+                if (isFavorite)
+                  Padding(
+                    padding: const EdgeInsets.only(left: 4),
+                    child: Icon(
+                      Icons.favorite_rounded,
+                      size: 17,
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
+                  ),
+
+                IconButton(
+                  tooltip: 'گزینه‌های بیشتر',
+                  onPressed: () {
+                    _showOptions(context);
+                  },
+                  icon: const Icon(Icons.more_vert_rounded),
+                ),
+              ],
+            ),
           ),
         ),
-      ),
       );
     });
   }
@@ -4200,8 +5072,9 @@ class _Empty extends StatelessWidget {
               ),
               boxShadow: [
                 BoxShadow(
-                  color: Theme.of(context).colorScheme.primary
-                      .withValues(alpha: .22),
+                  color: Theme.of(
+                    context,
+                  ).colorScheme.primary.withValues(alpha: .22),
                   blurRadius: 22,
                   offset: const Offset(0, 9),
                 ),

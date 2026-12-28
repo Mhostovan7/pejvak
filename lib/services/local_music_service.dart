@@ -1,3 +1,4 @@
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
@@ -51,9 +52,10 @@ class LocalMusicService {
           continue;
         }
 
+        // MediaStore DATE_ADDED is Unix timestamp in seconds.
         final dateAdded = _readInt(data['dateAdded']);
 
-        final addedAt = dateAdded != null && dateAdded > 0
+        final fileAddedAt = dateAdded != null && dateAdded > 0
             ? DateTime.fromMillisecondsSinceEpoch(
                 dateAdded * 1000,
               )
@@ -85,11 +87,14 @@ class LocalMusicService {
                 ? year
                 : null,
 
-            addedAt: addedAt,
+            // Device file date, used for download-date sorting.
+            fileAddedAt: fileAddedAt,
 
             sourceType: MusicSourceType.device,
 
             localAudioId: localId,
+
+            folderPath: _readNullableText(data['folderPath']),
           ),
         );
       }
@@ -104,16 +109,39 @@ class LocalMusicService {
         );
       }
 
-      return result;
+      final folderCounts = <String, int>{};
 
+      for (final music in result) {
+        final path = music.folderPath?.trim();
+
+        final folder = path == null || path.isEmpty
+            ? 'بدون پوشه'
+            : path;
+
+        folderCounts.update(
+          folder,
+          (count) => count + 1,
+          ifAbsent: () => 1,
+        );
+      }
+
+      debugPrint(
+        'Pejvak: Found ${folderCounts.length} device folders.',
+      );
+
+      for (final entry in folderCounts.entries.take(15)) {
+        debugPrint(
+          'Pejvak folder: ${entry.key} (${entry.value} songs)',
+        );
+      }
+
+      return result;
     } on PlatformException catch (e) {
       debugPrint('Pejvak MediaStore error: ${e.message}');
       return [];
-
     } on MissingPluginException {
       debugPrint('Pejvak: MediaStore channel unavailable.');
       return [];
-
     } catch (e) {
       debugPrint('Pejvak device scan error: $e');
       return [];

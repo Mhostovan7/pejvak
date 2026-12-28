@@ -5,6 +5,7 @@ import android.content.ContentUris
 import android.content.pm.PackageManager
 import android.database.Cursor
 import android.os.Build
+import android.os.Environment
 import android.provider.MediaStore
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -94,6 +95,16 @@ class MainActivity : AudioServiceActivity() {
                 val collection =
                     MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
 
+                // Android 10+: Relative path
+                // Older Android versions: Absolute file path
+                val folderColumn = if (
+                    Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
+                ) {
+                    MediaStore.MediaColumns.RELATIVE_PATH
+                } else {
+                    MediaStore.Audio.Media.DATA
+                }
+
                 val projection = arrayOf(
                     MediaStore.Audio.Media._ID,
                     MediaStore.Audio.Media.DISPLAY_NAME,
@@ -103,6 +114,7 @@ class MainActivity : AudioServiceActivity() {
                     MediaStore.Audio.Media.DURATION,
                     MediaStore.Audio.Media.DATE_ADDED,
                     MediaStore.Audio.Media.YEAR,
+                    folderColumn
                 )
 
                 val selection =
@@ -152,6 +164,8 @@ class MainActivity : AudioServiceActivity() {
                         MediaStore.Audio.Media.YEAR
                     )
 
+                    val folderIndex = cursor.getColumnIndex(folderColumn)
+
                     while (cursor.moveToNext()) {
 
                         val id = cursor.getLong(idIndex)
@@ -178,6 +192,18 @@ class MainActivity : AudioServiceActivity() {
                             cursor.getInt(yearIndex).takeIf { it > 0 }
                         }
 
+                        // دریافت مسیر پوشه اصلی آهنگ
+                        val rawFolderPath = if (
+                            folderIndex >= 0 && !cursor.isNull(folderIndex)
+                        ) {
+                            cursor.getString(folderIndex)
+                        } else {
+                            null
+                        }
+
+                        val folderPath = getFolderPath(rawFolderPath)
+
+                        // URI اصلی فایل برای پخش مستقیم
                         val contentUri = ContentUris.withAppendedId(
                             collection,
                             id
@@ -192,7 +218,8 @@ class MainActivity : AudioServiceActivity() {
                                 "durationMs" to duration,
                                 "dateAdded" to dateAdded,
                                 "year" to year,
-                                "uri" to contentUri
+                                "uri" to contentUri,
+                                "folderPath" to folderPath
                             )
                         )
                     }
@@ -213,6 +240,42 @@ class MainActivity : AudioServiceActivity() {
             }
 
         }.start()
+    }
+
+    private fun getFolderPath(rawPath: String?): String {
+
+        if (rawPath.isNullOrBlank()) {
+            return ""
+        }
+
+        // Android 10 and newer:
+        // RELATIVE_PATH example: Music/Albums/
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            return rawPath.trim().trim('/')
+        }
+
+        // Android 9 and older:
+        // DATA example: /storage/emulated/0/Music/song.mp3
+        val parent = java.io.File(rawPath)
+            .parentFile
+            ?.absolutePath
+            ?: return ""
+
+        val root = Environment
+            .getExternalStorageDirectory()
+            .absolutePath
+
+        return when {
+            parent == root -> ""
+
+            parent.startsWith("$root/") -> {
+                parent.removePrefix("$root/").trim('/')
+            }
+
+            else -> {
+                parent.trim('/')
+            }
+        }
     }
 
     private fun readText(cursor: Cursor, index: Int): String? {
