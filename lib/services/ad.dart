@@ -16,7 +16,7 @@ class _AdBoxState extends State<AdBox> {
 
   // ابعاد کارت تبلیغ
   static const double _adHeight = 280;
-  static const double _imageHeight = 112;
+  // static const double _imageHeight = 112;
   static const double _logoSize = 44;
 
   // زمان انتظار برای آماده‌شدن اطلاعات تبلیغ
@@ -169,134 +169,244 @@ class _AdBoxState extends State<AdBox> {
 
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-
     return GestureDetector(
       onTap: _onAdClick,
       child: Container(
-        margin: EdgeInsets.symmetric(vertical: 10),
+        margin: const EdgeInsets.symmetric(vertical: 10),
         width: double.infinity,
         height: _adHeight,
-        child: Card(
-          elevation: 0,
-          color: colorScheme.surfaceContainerLow,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-            side: BorderSide(color: colorScheme.outlineVariant),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(
+            color: colorScheme.outlineVariant.withValues(alpha: .6),
           ),
-          clipBehavior: Clip.antiAlias,
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // عنوان و لوگوی تبلیغ
-                Row(
-                  children: [
-                    if (_adData.logo?.isNotEmpty == true) ...[
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(10),
-                        child: Image.network(
-                          _adData.logo!,
-                          width: _logoSize,
-                          height: _logoSize,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) {
-                            return SizedBox(
-                              width: _logoSize,
-                              height: _logoSize,
-                              child: Icon(
-                                Icons.campaign_outlined,
-                                color: colorScheme.primary,
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                    ],
-                    Expanded(
-                      child: Text(
-                        _adData.title ?? '',
-                        style: theme.textTheme.titleMedium,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: .18),
+              blurRadius: 18,
+              offset: const Offset(0, 7),
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(18),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              // تصویر تمام‌صفحه تبلیغ
+              if (_adData.bannerImageUrl?.isNotEmpty == true)
+                Positioned.fill(
+                  child: Image.network(
+                    _adData.bannerImageUrl!,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) {
+                      return Container(
+                        color: colorScheme.surfaceContainerHighest,
+                      );
+                    },
+                  ),
+                )
+              else
+                Positioned.fill(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          colorScheme.primary,
+                          colorScheme.tertiary,
+                          colorScheme.surface,
+                        ],
                       ),
                     ),
-                    const SizedBox(width: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
+                  ),
+                ),
+
+              // سایه تدریجی از بالا به پایین
+              Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      stops: const [0, .3, .58, 1],
+                      colors: [
+                        Colors.black.withValues(alpha: .78),
+                        Colors.black.withValues(alpha: .12),
+                        Colors.black.withValues(alpha: .28),
+                        Colors.black.withValues(alpha: .88),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+
+              // محتوای روی تصویر
+              Padding(
+                padding: const EdgeInsets.all(15),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // عنوان، لوگو و برچسب تبلیغ
+                    Row(
+                      children: [
+                        Container(
+                          width: _logoSize,
+                          height: _logoSize,
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: .16),
+                            borderRadius: BorderRadius.circular(11),
+                            border: Border.all(
+                              color: Colors.white.withValues(alpha: .25),
+                            ),
+                          ),
+                          clipBehavior: Clip.antiAlias,
+                          child: _adData.logo?.isNotEmpty == true
+                              ? Image.network(
+                                  _adData.logo!,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (_, __, ___) {
+                                    return const Icon(
+                                      Icons.campaign_rounded,
+                                      color: Colors.white,
+                                    );
+                                  },
+                                )
+                              : const Icon(
+                                  Icons.campaign_rounded,
+                                  color: Colors.white,
+                                ),
+                        ),
+
+                        const SizedBox(width: 11),
+
+                        Expanded(
+                          child: Text(
+                            _adData.title ?? '',
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w600,
+                              shadows: const [
+                                Shadow(color: Colors.black54, blurRadius: 8),
+                              ],
+                            ),
+                          ),
+                        ),
+
+                        const SizedBox(width: 8),
+
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 9,
+                            vertical: 5,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: .18),
+                            borderRadius: BorderRadius.circular(7),
+                            border: Border.all(
+                              color: Colors.white.withValues(alpha: .3),
+                            ),
+                          ),
+                          child: const Text(
+                            'تبلیغ',
+                            style: TextStyle(color: Colors.white, fontSize: 11),
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    const Spacer(),
+
+                    // توضیحات تبلیغ
+                    if (_adData.description?.isNotEmpty == true) ...[
+                      Text(
+                        _adData.description!,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: Colors.white.withValues(alpha: .9),
+                          height: 1.5,
+                          shadows: const [
+                            Shadow(color: Colors.black87, blurRadius: 8),
+                          ],
+                        ),
                       ),
-                      decoration: BoxDecoration(
-                        color: colorScheme.surfaceContainerHighest,
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: Text('تبلیغ', style: theme.textTheme.labelSmall),
+                      const SizedBox(height: 15),
+                    ],
+
+                    // دکمه‌ها
+                    Row(
+                      children: [
+                        Expanded(
+                          child: ElevatedButton.icon(
+                            onPressed: _onAdClick,
+                            icon: const Icon(
+                              Icons.open_in_new_rounded,
+                              size: 18,
+                            ),
+                            label: Text(
+                              _adData.callToActionText?.isNotEmpty == true
+                                  ? _adData.callToActionText!
+                                  : 'مشاهده',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: colorScheme.primary,
+                              foregroundColor: colorScheme.onPrimary,
+                              elevation: 0,
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 13,
+                                horizontal: 8,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                          ),
+                        ),
+
+                        const SizedBox(width: 9),
+
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: () {},
+                            icon: const Icon(
+                              Icons.hide_source_rounded,
+                              size: 18,
+                            ),
+                            label: const Text(
+                              'حذف تبلیغات',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: Colors.white,
+                              backgroundColor: Colors.white.withValues(
+                                alpha: .12,
+                              ),
+                              side: BorderSide(
+                                color: Colors.white.withValues(alpha: .45),
+                              ),
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 13,
+                                horizontal: 8,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
-      
-                // توضیحات
-                if (_adData.description?.isNotEmpty == true) ...[
-                  const SizedBox(height: 8),
-                  Text(
-                    _adData.description!,
-                    style: theme.textTheme.bodyMedium,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-      
-                // تصویر تبلیغ
-                if (_adData.bannerImageUrl?.isNotEmpty == true) ...[
-                  const SizedBox(height: 10),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: Image.network(
-                      _adData.bannerImageUrl!,
-                      width: double.infinity,
-                      height: _imageHeight,
-                      fit: BoxFit.cover,
-                      loadingBuilder: (context, child, progress) {
-                        if (progress == null) return child;
-      
-                        return SizedBox(
-                          width: double.infinity,
-                          height: _imageHeight,
-                          child: Center(
-                            child: CircularProgressIndicator(
-                              value: progress.expectedTotalBytes != null
-                                  ? progress.cumulativeBytesLoaded /
-                                        progress.expectedTotalBytes!
-                                  : null,
-                            ),
-                          ),
-                        );
-                      },
-                      errorBuilder: (_, __, ___) {
-                        return const SizedBox(height: _imageHeight);
-                      },
-                    ),
-                  ),
-                ],
-      
-                const Spacer(),
-      
-                // دکمه اقدام
-                Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: TextButton(
-                    onPressed: _onAdClick,
-                    child: Text(
-                      _adData.callToActionText?.isNotEmpty == true
-                          ? _adData.callToActionText!
-                          : 'مشاهده',
-                    ),
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
